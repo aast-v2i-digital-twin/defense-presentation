@@ -45,7 +45,7 @@ export function SceneFrame({ scene, step, audience = false, preview = false }: {
         </div>
         <div className="scene-detail">
           <SceneVisual scene={scene} step={step} audience={audience} preview={preview} />
-          {!['video', 'phases', 'directions'].includes(scene.visual) && <div className="scene-copy">
+          {!['video', 'phases', 'directions', 'authentication'].includes(scene.visual) && <div className="scene-copy">
             {scene.content.map((line) => <p key={line}>{line}</p>)}
           </div>}
         </div>
