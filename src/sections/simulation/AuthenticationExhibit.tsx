@@ -17,6 +17,7 @@ import {
   CHAPTER_RANGES,
   FILM_BEATS,
   FILM_DURATION,
+  FILM_LOOP_DURATION,
   cameraTransform,
   getBeatAt,
   getCameraForBeat,
@@ -79,21 +80,21 @@ export function AuthenticationExhibit({ step, audience, preview }: { step: numbe
     }
   }, [step, reduced, preview]);
 
-  // Continuous choreography clock
+  // Continuous choreography clock: plays smoothly, holds briefly at the end, then loops automatically
   useEffect(() => {
     if (!playing || reduced || preview || step >= 3) {
       lastFrameRef.current = null;
       return;
     }
+    const loopStart = step === 0 ? 0 : CHAPTER_RANGES[clampedChapter].start;
     const tick = (now: number) => {
       if (lastFrameRef.current === null) lastFrameRef.current = now;
       const dt = Math.min(0.08, (now - lastFrameRef.current) / 1000);
       lastFrameRef.current = now;
       setTime((prev) => {
         const next = prev + dt;
-        if (next >= FILM_DURATION) {
-          setPlaying(false);
-          return FILM_DURATION;
+        if (next >= FILM_LOOP_DURATION) {
+          return loopStart;
         }
         return next;
       });
@@ -104,13 +105,16 @@ export function AuthenticationExhibit({ step, audience, preview }: { step: numbe
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       lastFrameRef.current = null;
     };
-  }, [playing, reduced, preview, step]);
+  }, [playing, reduced, preview, step, clampedChapter]);
+
+  // Clamp visual clock during the end-of-film hold before automatic replay
+  const displayTime = Math.min(time, FILM_DURATION);
 
   // Active beat & scenario resolution (computed before early return to obey React Rules of Hooks)
-  const beat = getBeatAt(time);
+  const beat = getBeatAt(displayTime);
   const beatIndex = FILM_BEATS.findIndex((b) => b.id === beat.id) + 1;
   const effectiveScenario: 'valid' | 'invalid' =
-    lockedScenario ?? (time >= 18.4 ? 'invalid' : 'valid');
+    lockedScenario ?? (displayTime >= 18.4 ? 'invalid' : 'valid');
 
   // Camera framing
   const camera = useMemo(() => {
@@ -122,12 +126,12 @@ export function AuthenticationExhibit({ step, audience, preview }: { step: numbe
   const vehicles = useMemo(
     () =>
       VEHICLE_TRACKS.map((track) => {
-        const travelT = track.phase + (time / FILM_DURATION) * track.speed;
+        const travelT = track.phase + (displayTime / FILM_DURATION) * track.speed;
         const pos = sampleTrack(track.waypoints, travelT);
         const distToRsu = Math.hypot(pos.x - RSU_POS.x, pos.y - RSU_POS.y);
         return { ...track, ...pos, inRange: distToRsu <= RSU_RANGE_RADIUS };
       }),
-    [time],
+    [displayTime],
   );
 
   // Step 3: Transition into the authentic OMNeT++ recording starting at 15.5s
@@ -145,27 +149,27 @@ export function AuthenticationExhibit({ step, audience, preview }: { step: numbe
 
   const heroVehicle = vehicles.find((v) => v.role === 'hero') ?? vehicles[0];
   const forgedVehicle = vehicles.find((v) => v.role === 'forged') ?? vehicles[1];
-  const activeSender = effectiveScenario === 'invalid' && time >= 13.6 ? forgedVehicle : heroVehicle;
+  const activeSender = effectiveScenario === 'invalid' && displayTime >= 13.6 ? forgedVehicle : heroVehicle;
 
-  // Derived animation progress values for each beat
-  const mapReveal = easeOutCubic((time - 0.1) / 1.8);
-  const trafficOpacity = clamp01((time - 2.0) / 0.9);
-  const rsuProgress = easeOutCubic((time - 4.2) / 1.2);
-  const showRsu = time >= 4.2;
-  const focusDimming = time >= 6.4 && time < 13.6;
+  // Derived animation progress values for each beat (clamped during end-of-film hold)
+  const mapReveal = easeOutCubic((displayTime - 0.1) / 1.8);
+  const trafficOpacity = clamp01((displayTime - 2.0) / 0.9);
+  const rsuProgress = easeOutCubic((displayTime - 4.2) / 1.2);
+  const showRsu = displayTime >= 4.2;
+  const focusDimming = displayTime >= 6.4 && displayTime < 13.6;
 
   // V1 Packet assembly stages (Beats 4-6: 8.2s -> 11.4s)
-  const showPacketAssembly = time >= 7.8 && time < 13.6;
-  const part1Progress = easeOutCubic((time - 8.2) / 0.75);
-  const part2Progress = easeOutCubic((time - 9.2) / 0.75);
-  const part3Progress = easeOutCubic((time - 10.2) / 0.75);
+  const showPacketAssembly = displayTime >= 7.8 && displayTime < 13.6;
+  const part1Progress = easeOutCubic((displayTime - 8.2) / 0.75);
+  const part2Progress = easeOutCubic((displayTime - 9.2) / 0.75);
+  const part3Progress = easeOutCubic((displayTime - 10.2) / 0.75);
 
   // Packet flight along curved wireless arc (Beat 6: 11.4s -> 13.5s, plus quick pulse in Beat 7)
   const flightT =
-    time >= 11.4 && time <= 13.6
-      ? easeOutCubic((time - 11.4) / 1.9)
-      : time >= 13.6 && time <= 14.3
-        ? easeOutCubic((time - 13.6) / 0.65)
+    displayTime >= 11.4 && displayTime <= 13.6
+      ? easeOutCubic((displayTime - 11.4) / 1.9)
+      : displayTime >= 13.6 && displayTime <= 14.3
+        ? easeOutCubic((displayTime - 13.6) / 0.65)
         : -1;
 
   const arcStart = activeSender;
@@ -182,13 +186,12 @@ export function AuthenticationExhibit({ step, audience, preview }: { step: numbe
       : null;
 
   // RSU dual verification checks (Beats 7-8: 13.6s -> 20.5s)
-  const showVerification = time >= 13.6;
-  // When user locks scenario or in reduced mode, show crisp rapid verification
-  const check1Progress = clamp01((time - 14.1) / 0.95);
-  const check2Progress = clamp01((time - 15.2) / 0.95);
+  const showVerification = displayTime >= 13.6;
+  const check1Progress = clamp01((displayTime - 14.1) / 0.95);
+  const check2Progress = clamp01((displayTime - 15.2) / 0.95);
   const check1Done = check1Progress >= 0.98 || reduced;
   const check2Done = check2Progress >= 0.98 || reduced;
-  const verdictReady = time >= 16.2 || reduced || lockedScenario !== null;
+  const verdictReady = displayTime >= 16.2 || reduced || lockedScenario !== null;
   const isRejected = effectiveScenario === 'invalid';
 
   const statusText = showVerification && verdictReady
@@ -865,10 +868,17 @@ export function AuthenticationExhibit({ step, audience, preview }: { step: numbe
             {statusText}
           </span>
         </div>
+        {/* Ultra-thin ambient timeline hairline along the bottom edge of the cinema viewport */}
+        <div className="v1-progress-hairline" aria-hidden="true">
+          <span style={{ width: `${Math.round(clamp01(displayTime / FILM_DURATION) * 100)}%` }} />
+        </div>
       </div>
 
-      {/* Interactive Film Transport & Scenario Rail */}
-      <div className="v1-transport" aria-label="Authentication film controls">
+      {/* Interactive Film Transport & Scenario Rail (discreet on projector, prominent in audience mode) */}
+      <div
+        className={`v1-transport ${audience ? 'v1-transport--audience' : 'v1-transport--discreet'}`}
+        aria-label="Authentication film controls"
+      >
         <div className="v1-controls">
           <button type="button" onClick={togglePlay} disabled={reduced} aria-pressed={playing}>
             {playing ? 'Pause' : 'Play'}
@@ -877,13 +887,13 @@ export function AuthenticationExhibit({ step, audience, preview }: { step: numbe
             Replay
           </button>
           <span className="v1-timecode">
-            {formatTime(time)} / {formatTime(FILM_DURATION)}
+            {formatTime(displayTime)} / {formatTime(FILM_DURATION)}
           </span>
         </div>
 
         <div className="v1-chapters" role="group" aria-label="Animation chapters">
           {CHAPTER_WINDOWS.map((ch) => {
-            const fill = clamp01((time - ch.start) / (ch.end - ch.start));
+            const fill = clamp01((displayTime - ch.start) / (ch.end - ch.start));
             const active = beat.chapter === ch.chapter;
             return (
               <button

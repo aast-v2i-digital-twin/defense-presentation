@@ -1,33 +1,29 @@
-# Secure Digital Twin
+# Secure Digital Twin — Graduation Defense Presentation
 
-Interactive AASTMT CCIT defense for vehicle-to-infrastructure communication and AI-based accident detection. The scene order reserves 36 minutes across eight sections.
+Cinematic, interactive, web-native AASTMT CCIT graduation defense presentation for vehicle-to-infrastructure (V2I) communication and AI-based accident detection. Reserves **36 minutes (2,160 s)** across eight sections.
 
-## Run the defense
+## Four Environments at a Glance
 
-Use Node.js 22.12+ and npm. Install while online and rehearse the built distributions before disconnecting.
+1. **Individual developer preview:** `npm ci` → `npm run dev` (or `npm run dev:audience` for audience mode).
+2. **Protected online team rehearsal:** Automated Vercel deployment from `design/cinematic-visual-system` via `.github/workflows/ci.yml` (authentication-protected; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+3. **Offline defense presentation:** `npm run build:presenter` → `npm run serve -- presenter 4173` → open `http://127.0.0.1:4173/#presenter/cover` and click **Open projector window** (press **F** for fullscreen).
+4. **Public audience website:** Separate isolated build (`npm run build:audience`), manually published from `main` via `.github/workflows/audience-pages.yml` after content approval.
 
-```sh
-npm ci
-npm run build
-npm run serve
-```
-
-Open the presenter console at `http://127.0.0.1:4173/#presenter/cover` and choose **Open projector window**. Move that window to the projector and press **F**. Use the same browser profile, hostname and port for both windows.
+## Presenter Keyboard Shortcuts
 
 | Key | Action |
 | --- | --- |
 | Right, Down, Space | Advance one step |
 | Left, Up | Reverse one step |
-| Page Down / Page Up | Move directly between scenes |
+| Page Down / Page Up | Jump directly between scenes |
 | F | Toggle projector fullscreen |
-| B | Toggle the projector blackout |
+| B | Toggle projector blackout |
 
-Start the timers from the presenter console when the defense begins. Step changes and blackouts are synchronized across both windows. Browser focus stays with interactive controls while using them. To see the audience build independently, use `npm run serve -- audience 4174` and open `http://127.0.0.1:4174/`.
+## Verification Suite (Required Before PRs)
 
-## Develop and verify
+Requires Node.js `>=22.12`.
 
 ```sh
-npm run dev
 npm run typecheck
 npm run lint
 npm test
@@ -37,4 +33,13 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Read [AGENTS.md](AGENTS.md), the [design system](docs/DESIGN_SYSTEM.md), the [scene contract](docs/SCENE_CONTRACT.md) and the [content lock](docs/CONTENT_LOCK.md) before editing. See [required assets](docs/ASSETS_REQUIRED.md) and [deployment](docs/DEPLOYMENT.md) for rehearsal and shipping.
+## Contributor Documentation
+
+- [AGENTS.md](AGENTS.md) — MUST / SHOULD / MAY / MUST NOT rules for humans & AI agents
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Git workflow, ownership lanes & PR checklist
+- [docs/SCENE_GUIDE.md](docs/SCENE_GUIDE.md) — 12-step cinematic scene workflow & audience exhibit architecture
+- [docs/CONTRIBUTOR_PROMPT.md](docs/CONTRIBUTOR_PROMPT.md) — Reusable AI implementation prompt
+- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) & [docs/MOTION_SYSTEM.md](docs/MOTION_SYSTEM.md) — Visual & motion standards
+- [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md) — Mandatory, recommended, and optional skills
+- [docs/CONTENT_LOCK.md](docs/CONTENT_LOCK.md), [docs/CONTENT_TRACEABILITY.md](docs/CONTENT_TRACEABILITY.md), [docs/ASSET_INVENTORY.md](docs/ASSET_INVENTORY.md) — Approved claims & evidence
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — All four environments & offline rehearsal setup

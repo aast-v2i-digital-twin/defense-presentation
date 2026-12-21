@@ -1,15 +1,30 @@
 # Design System
 
-The [invitation source](https://github.com/aast-v2i-digital-twin/digital-twin/tree/invitation) at commit `c219044e097f3d111784291eca684e62917ef132` supplied the color and type reference and original `aast-logo.png` and `ccit-logo.png`. The presentation files preserve both images byte for byte. Display them through UniversityBranding with intrinsic proportions.
+## Institutional Foundation (MUST)
 
-Use the approved CSS variables in `src/design/tokens.css`. Navy and ink form the background. Gold marks institutional material, section titles and key results. Cyan carries data and processing. Green signals an accepted or successful outcome, red signals rejection or incidents, and amber signals warnings or uncertainty. Accompany colors with text or geometry.
+- **Logos:** `public/branding/aast-logo.png` and `public/branding/ccit-logo.png` come verbatim from the invitation source (`c219044e097f3d111784291eca684e62917ef132`). Preserve both files byte-for-byte and render them through `UniversityBranding` at intrinsic proportions.
+- **Palette (`src/design/tokens.css`):**
+  - Background: Navy (`#0B1730`, `#0F1F3F`) and Ink (`#071022`).
+  - Institutional & emphasis: Gold (`#D4AF5A`, `#F3D98B`, `#A8823A`).
+  - Data, telemetry & processing: Cyan (`#5CE1FF`).
+  - Semantic outcomes: Green (`#7DE0A8`) for accepted/confirmed, Red (`#FF7988`) for rejected/incidents/tampering, Amber (`#FFC079`) for warnings, thresholds, or unresolved states. Always accompany color with text or geometry.
+- **Typography (local WOFF2, offline):**
+  - `Cinzel` — cover and scene display headings.
+  - `Montserrat` — technical labels, captions, and diagram text (sentence case; avoid unnecessary all-caps eyebrows).
+  - `Cormorant Garamond` — selective introductory subtitles.
+  - System monospace (`var(--font-mono)`) — numerical indicators, timecodes, and protocol tags.
 
-Cinzel is for cover and major headings. Montserrat is for technical text and chart labels. Cormorant Garamond is reserved for selective introductory text. Numerical indicators use the system monospace stack. Included variable Latin WOFF2 files come from Fontsource and carry their corresponding SIL Open Font License files.
+## Visual Benchmark & Composition (MUST / SHOULD)
 
-Use deliberate, reversible progressive disclosure. Motion transitions should follow scene entry or a user action. Use evidence labels and accessible chart values. Allow layouts to stack on narrow screens and keep canvas proportions in projector mode.
+- **Quality Benchmark:** Abdallah's V1 authentication film (`src/sections/simulation/AuthenticationExhibit.tsx`) defines the visual bar: full-canvas 16:9 dark-cartographic / technical-documentary staging, tight camera framing, diegetic tethered callouts, and a single synchronized narrative caption strip.
+- **One Dominant Visual:** Every technical scene centers on a single full-canvas visual narrative. Avoid repetitive 50/50 split-screens with a diagram on one side and bullet paragraphs on the other.
+- **Projector vs. Audience Controls:**
+  - In **projector mode (`!audience`)**, keep the stage clean like a produced film — no prominent button bars, form dropdowns, or dashboard chrome. Any local override controls MUST remain hidden or ultra-discreet (`opacity <= 0.25` when idle).
+  - In **audience mode (`audience`)**, expose clear interactive controls (Play/Pause, Replay, chapter scrubbers, scenario toggles) and stack cleanly down to `320px`.
+- **Evidence Clarity:** Always surface the scene's evidence status (`Measured`, `Illustrative`, `Concept`, `Pending`). Retain original chart axes and source colors when displaying original experimental raster figures.
 
-The opening road image at `public/images/illustrative-road.jpg` was made with built-in image generation for a fictional blue-hour road scenario near Alexandria. The following SVG views explain braking and occlusion.
+## Prohibited Styling (MUST NOT)
 
-Use one dominant visual per scene. Keep the cover’s road and technical linework on the right, preserving headline contrast on the left. Use the panoramic architecture for the physical-to-digital journey, a timeline for forecast context, and an asymmetrical image-and-annotation layout for original evidence. Render photographic and technical source figures at intrinsic proportions. Make the assembly detail legible by framing the original exploded region and attaching a large text callout. Original chart colors and axes retain their meaning even when they differ from the institutional palette.
-
-Use the shared [Motion System](MOTION_SYSTEM.md) for timing. Review content at 1920×1080 and 1366×768, then stack exhibits in reading order on mobile. Keep logos above scene media and leave adequate width for section titles and status text.
+- MUST NOT alter global CSS tokens without team approval.
+- MUST NOT introduce generic SaaS card grids, bright light-mode panels, or remote web fonts.
+- MUST NOT allow text or visual elements to overlap `.scene-footer` at `1920×1080` or `1366×768`.

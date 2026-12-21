@@ -10,6 +10,7 @@ import { TechnicalDiagram } from './TechnicalDiagram';
 import { LocalVideo } from './LocalVideo';
 import { ForecastComparison, IMUComparison } from './ComparisonChart';
 import { ForecastDiagram } from '../sections/dashboard-triggering/ForecastDiagram';
+import { DigitalTwinFilm } from '../sections/dashboard-triggering/DigitalTwinFilm';
 import { HardwareConcept } from '../sections/hardware/HardwareConcept';
 import { CoverArtwork } from '../sections/introduction/CoverArtwork';
 import { Architecture } from '../sections/introduction/Architecture';
@@ -18,6 +19,7 @@ import { NetworkFigures } from '../sections/evaluation-network/NetworkFigures';
 import { CameraModel } from '../sections/camera/CameraModel';
 import { VoteExhibit } from '../sections/consensus/VoteExhibit';
 import { ProtocolExhibit } from '../sections/protocols/ProtocolExhibit';
+import { OperatingPhasesFilm } from '../sections/protocols/OperatingPhasesFilm';
 import { ResearchMetrics } from './ResearchMetrics';
 import { RehearsalImage } from './RehearsalImage';
 
@@ -45,7 +47,8 @@ export function SceneFrame({ scene, step, audience = false, preview = false }: {
         </div>
         <div className="scene-detail">
           <SceneVisual scene={scene} step={step} audience={audience} preview={preview} />
-          {!['video', 'phases', 'directions', 'authentication'].includes(scene.visual) && <div className="scene-copy">
+          {!['video', 'phases', 'directions', 'authentication', 'forecast', 'signal', 'votes', 'protocol'].includes(scene.visual) &&
+            !(scene.visual === 'architecture' && scene.section === 'dashboard') && <div className="scene-copy">
             {scene.content.map((line) => <p key={line}>{line}</p>)}
           </div>}
         </div>
@@ -62,17 +65,19 @@ function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: n
   switch (scene.visual) {
     case 'road': return <TechnicalDiagram step={step} />;
     case 'flow': return <AnimatedFlow nodes={scene.diagram ?? []} step={step} />;
-    case 'forecast': return <ForecastDiagram step={step} />;
-    case 'signal': return preview ? <div className="video-state">Interactive IMU signal</div> : <Suspense fallback={<p role="status">Loading signal plot…</p>}><SignalPlot step={step} /></Suspense>;
+    case 'forecast': return <ForecastDiagram step={step} audience={audience} preview={preview} />;
+    case 'signal': return preview ? <div className="video-state">Interactive IMU signal</div> : <Suspense fallback={<p role="status">Loading signal plot…</p>}><SignalPlot step={step} audience={audience} preview={preview} /></Suspense>;
     case 'forecast-results': return <ForecastComparison />;
     case 'imu-results': return <IMUComparison />;
     case 'video': return <LocalVideo path={scene.assets[0].path} audience={audience} preview={preview} />;
     case 'hardware': return <HardwareConcept key={step} step={step} audience={audience} />;
-    case 'architecture': return <Architecture step={step} dashboard={scene.section === 'dashboard'} />;
+    case 'architecture': return scene.section === 'dashboard'
+      ? <DigitalTwinFilm step={step} audience={audience} preview={preview} />
+      : <Architecture step={step} dashboard={false} />;
     case 'authentication': return <AuthenticationExhibit step={step} audience={audience} preview={preview} />;
     case 'network-results': return <NetworkFigures key={step} step={step} audience={audience} />;
-    case 'votes': return <VoteExhibit step={step} />;
-    case 'protocol': return <ProtocolExhibit />;
+    case 'votes': return <VoteExhibit step={step} audience={audience} preview={preview} />;
+    case 'protocol': return <ProtocolExhibit audience={audience} preview={preview} />;
     case 'camera-model': return <CameraModel step={step} />;
     case 'camera-metrics': return <ResearchMetrics />;
     case 'conclusion': return <ResearchMetrics closing />;
@@ -84,8 +89,7 @@ function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: n
       <RehearsalImage file="sheraton-map.png" alt="AAST Sheraton road network based on OpenStreetMap" audience={audience}
         fallback={<p>AAST Sheraton · OpenStreetMap-based simulation network</p>} />
     </figure>;
-    case 'phases': return <ol className="phase-lines">{scene.content.map((line, i) =>
-      <li key={line} aria-current={i === step ? 'step' : undefined}>{line}</li>)}</ol>;
+    case 'phases': return <OperatingPhasesFilm step={step} audience={audience} preview={preview} />;
     case 'directions': return <ol className="phase-lines future-directions">{scene.content.map((line, i) =>
       <li key={line} aria-current={Math.floor(i / 2) === step ? 'step' : undefined}>{line}</li>)}</ol>;
     default: return null;

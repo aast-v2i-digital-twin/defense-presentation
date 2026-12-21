@@ -29,6 +29,8 @@ export interface CameraKeyframe {
 }
 
 export const FILM_DURATION = 20.5;
+export const FILM_HOLD_SECONDS = 2.2;
+export const FILM_LOOP_DURATION = FILM_DURATION + FILM_HOLD_SECONDS;
 
 export const FILM_BEATS: FilmBeat[] = [
   {
@@ -111,21 +113,21 @@ export function getBeatAt(time: number): FilmBeat {
 export function getCameraForBeat(beatId: FilmBeatId): CameraKeyframe {
   switch (beatId) {
     case 'campus-intro':
-      return { scale: 1.85, focusX: 515, focusY: 222 };
+      return { scale: 2.15, focusX: 512, focusY: 220 };
     case 'traffic-flow':
-      return { scale: 1.04, focusX: 590, focusY: 248 };
+      return { scale: 1.24, focusX: 585, focusY: 244 };
     case 'rsu-deploy':
-      return { scale: 1.0, focusX: 600, focusY: 256 };
+      return { scale: 1.16, focusX: 598, focusY: 252 };
     case 'vehicle-focus':
-      return { scale: 1.48, focusX: 560, focusY: 256 };
+      return { scale: 1.78, focusX: 552, focusY: 252 };
     case 'packet-assemble':
-      return { scale: 1.4, focusX: 648, focusY: 256 };
+      return { scale: 1.6, focusX: 662, focusY: 244 };
     case 'packet-flight':
-      return { scale: 1.3, focusX: 605, focusY: 254 };
+      return { scale: 1.5, focusX: 598, focusY: 248 };
     case 'rsu-checks':
-      return { scale: 1.34, focusX: 688, focusY: 242 };
+      return { scale: 1.56, focusX: 706, focusY: 238 };
     case 'verdict':
-      return { scale: 1.28, focusX: 678, focusY: 234 };
+      return { scale: 1.46, focusX: 690, focusY: 232 };
   }
 }
 

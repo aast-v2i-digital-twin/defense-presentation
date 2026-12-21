@@ -1,10 +1,67 @@
-# Build and delivery
+# Deployment & Rehearsal Guide
 
-- `npm run build:presenter` creates `dist/presenter` for projector and presenter.
-- A present local PPTX audit stages the allowlisted original evidence in `dist/presenter/evidence`. Keep those binaries on the rehearsal machine. Hosted rehearsals use the same defense interface and show placeholders where original local evidence is unavailable.
-- Successful pushes to `design/cinematic-visual-system` can deploy the defense build to the protected Vercel rehearsal project. The validation workflow requires the `VERCEL_TOKEN` Actions secret and `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` repository variables. It verifies the named project and all-URL authentication before staging. Staging includes the defense entry point, code, fonts, approved road illustration, and logos. Keep the stable rehearsal alias protected and use a temporary share link for the team.
-- `npm run build:audience` creates `dist/audience` from a separate application entry. It copies only branding and fonts from public directories. Add explicitly approved public media through reviewed application imports or a narrow asset allowlist.
-- `npm run serve -- presenter 4173` serves the defense on loopback using Node.js and supports byte ranges for local media. Start the presenter at `/#presenter/cover`. The projector and presenter must share an origin and browser profile for BroadcastChannel. Two separate computers require another synchronization mechanism.
-- Copy `dist/presenter` and `scripts/serve.mjs` with their relative directories intact if moving the built deck to a machine with Node.js. Stage real recordings before building or copy them into the corresponding dist paths afterwards.
-- Private notes are editable in the presenter and persisted in that browser’s localStorage. For portability, create `private/notes.private.json` mapping scene IDs to strings and import it on the defense machine. Reimport for a changed port, hostname or browser profile. Notes travel neither through BroadcastChannel nor the audience build.
-- The controlled audience workflow is manual, requires `PUBLISH` from main and uses the `github-pages` environment. After content approval, enable GitHub Actions as the Pages source and dispatch the workflow. Upload only `dist/audience`. The audience uses relative asset paths and scene hashes, and works under a Pages project subpath.
+This repository supports **four distinct environments**. Never mix private rehearsal evidence, speaker notes, or presenter controls into public audience deployments.
+
+---
+
+## 1. Individual Developer Preview
+
+For local section development (Node.js `>=22.12`):
+
+```sh
+npm ci
+npm run dev           # Presenter / projector hot-reload preview
+npm run dev:audience  # Audience mobile & interactive preview
+```
+
+Before opening any PR, run all six required checks:
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run verify:build
+npm run test:browser
+```
+
+---
+
+## 2. Protected Online Team Rehearsal (Vercel + GitHub Actions)
+
+The repository includes an automated, authentication-protected Vercel rehearsal workflow in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+
+- **Trigger:** Pushes to `design/cinematic-visual-system` run `typecheck`, `lint`, `test`, `build`, and `verify:build`, then stage and deploy `dist/presenter` via `scripts/stage-rehearsal.mjs` and `vercel@69.6.1 deploy --prebuilt --prod`.
+- **Required GitHub Actions configuration:**
+  - Secret: `VERCEL_TOKEN`
+  - Repository variables: `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`
+- **Access & Privacy Rules:**
+  - Never commit tokens, `.env` files, or secrets.
+  - Keep Vercel Deployment Protection / all-URL authentication enabled on the rehearsal project.
+  - The integrator shares protected rehearsal URLs or temporary Vercel share links with team members.
+  - Hosted online rehearsals include the presenter interface, code, local fonts, approved road illustration, and exact logos — **never** unapproved private recordings or private speaker notes. Scenes requiring local recordings show clean rehearsal placeholders when hosted online.
+
+---
+
+## 3. Offline Defense Presentation (Live Projector + Presenter Console)
+
+Install and build while online, stage local approved media (`python scripts/audit-pptx.py` when the source PPTX is present locally), then rehearse fully disconnected:
+
+```sh
+npm run build:presenter
+npm run serve -- presenter 4173
+```
+
+- Open `http://127.0.0.1:4173/#presenter/cover` and click **Open projector window** (`http://127.0.0.1:4173/#projector/cover`).
+- Move the projector window to the 16:9 screen and press **F** (fullscreen). Both windows must share the same browser profile, hostname, and port for `BroadcastChannel` synchronization.
+- `scripts/serve.mjs` runs locally on Node.js with HTTP byte-range support (`206 Partial Content`) for `evidence/v1-recording.mp4` and local demo videos.
+- **Portability:** Copy `dist/presenter` and `scripts/serve.mjs` (keeping relative paths) to the defense laptop. Import/export private speaker notes via `private/notes.private.json` (stored only in browser `localStorage`; never synced over `BroadcastChannel` or bundled into builds).
+
+---
+
+## 4. Public Audience Website (GitHub Pages)
+
+The audience build (`npm run build:audience` → `dist/audience`) is a separate entry point containing **only** reviewed public assets (exact logos, local WOFF2 fonts, approved illustrations) and zero presenter code, speaker notes, or `evidence/` binaries (enforced by `npm run verify:build`).
+
+- **Publishing:** Manual GitHub Actions dispatch in [`.github/workflows/audience-pages.yml`](../.github/workflows/audience-pages.yml), allowed **only** from `main` with explicit confirmation input `PUBLISH` into the `github-pages` environment.
+- **Local audience verification:** `npm run serve -- audience 4174` → `http://127.0.0.1:4174/`.
