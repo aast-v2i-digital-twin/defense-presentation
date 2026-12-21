@@ -9,3 +9,4 @@ These instructions apply to human contributors and all AI coding tools, includin
 - Preserve approved technical claims, values, caveats, speaker allocations and exact original logos. Label concepts, illustrative signals and pending material.
 - Use the [asset inventory](docs/ASSET_INVENTORY.md) and scoped rehearsal allowlist. Keep the source deck, notes, credentials and unapproved source media outside version control and hosted builds.
 - Run the checks in [Contributing](docs/CONTRIBUTING.md) before opening a PR. Merge after compatibility and content review.
+- Validated updates to the cinematic integration branch go to the protected rehearsal deployment described in [Deployment](docs/DEPLOYMENT.md). Public audience publishing remains a separate reviewed release.

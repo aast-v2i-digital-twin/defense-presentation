@@ -16,7 +16,7 @@ npx skills@1.12.1 install --frozen-lockfile --agent codex claude-code gemini-cli
 npx motion-ai@14.5.0
 ```
 
-Select Project and the four supported agents in the Motion AI Kit CLI. This installs the free hosted Motion MCP for authoring. The Windows non-interactive installation used the same kit’s project-scope writeSkills and configureMcp functions. The tools stay outside production bundles. AGY reads the shared `.agents/skills/` guidance through AGENTS.md.
+Select Project and the four supported agents in the Motion AI Kit CLI. This installs the free hosted Motion MCP for authoring. The Windows non-interactive installation used the same kit’s project-scope writeSkills and configureMcp functions. The tools stay outside production bundles. Launch AGY 1.6.1 with `agy` from the repository root. It discovers `AGENTS.md` and the shared `.agents/skills/` files.
 
 | Skill | Version or lock |
 | --- | --- |

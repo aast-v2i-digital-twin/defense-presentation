@@ -1,7 +1,8 @@
 # Build and delivery
 
 - `npm run build:presenter` creates `dist/presenter` for projector and presenter.
-- A present local PPTX audit stages the allowlisted original evidence in `dist/presenter/evidence`. Treat those binaries as local rehearsal material. The hosted rehearsal deployment stays on its reviewed version until a separate release review.
+- A present local PPTX audit stages the allowlisted original evidence in `dist/presenter/evidence`. Keep those binaries on the rehearsal machine. Hosted rehearsals use the same defense interface and show placeholders where original local evidence is unavailable.
+- Successful pushes to `design/cinematic-visual-system` can deploy the defense build to the protected Vercel rehearsal project. The validation workflow requires the `VERCEL_TOKEN` Actions secret and `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` repository variables. It verifies the named project and all-URL authentication before staging. Staging includes the defense entry point, code, fonts, approved road illustration, and logos. Keep the stable rehearsal alias protected and use a temporary share link for the team.
 - `npm run build:audience` creates `dist/audience` from a separate application entry. It copies only branding and fonts from public directories. Add explicitly approved public media through reviewed application imports or a narrow asset allowlist.
 - `npm run serve -- presenter 4173` serves the defense on loopback using Node.js and supports byte ranges for local media. Start the presenter at `/#presenter/cover`. The projector and presenter must share an origin and browser profile for BroadcastChannel. Two separate computers require another synchronization mechanism.
 - Copy `dist/presenter` and `scripts/serve.mjs` with their relative directories intact if moving the built deck to a machine with Node.js. Stage real recordings before building or copy them into the corresponding dist paths afterwards.
