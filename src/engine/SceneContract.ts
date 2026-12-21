@@ -1,5 +1,8 @@
 export type Evidence = 'concept' | 'illustrative' | 'measured' | 'pending';
-export type Visual = 'cover' | 'transition' | 'road' | 'flow' | 'forecast' | 'signal' | 'forecast-results' | 'imu-results' | 'video' | 'hardware' | 'text';
+export type Visual = 'cover' | 'transition' | 'road' | 'flow' | 'architecture' | 'forecast' | 'signal'
+  | 'forecast-results' | 'imu-results' | 'video' | 'hardware' | 'text' | 'votes' | 'protocol' | 'phases'
+  | 'simulation-map' | 'authentication' | 'network-results' | 'camera-model' | 'camera-metrics'
+  | 'camera-clips' | 'directions' | 'conclusion';
 
 export interface Scene {
   id: string;
@@ -10,11 +13,12 @@ export interface Scene {
   sources: readonly string[];
   content: string[];
   steps: string[];
-  assets: { path: string; status: 'required' | 'pending' }[];
+  assets: { path: string; status: 'required' | 'pending' | 'local' }[];
   evidence: Evidence;
   visual: Visual;
   diagram?: string[];
   placeholder?: boolean;
+  provisional?: boolean;
 }
 
 export interface Section {

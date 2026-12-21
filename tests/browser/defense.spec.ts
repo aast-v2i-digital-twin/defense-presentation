@@ -1,10 +1,13 @@
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { scenes } from '../../src/engine/SceneRegistry';
 
 const defense = 'http://127.0.0.1:4173/';
 const audience = 'http://127.0.0.1:4174/';
+const references = new Set(['cover', 'road-story', 'system-architecture', 'simulation-demo',
+  'traffic-forecasting', 'imu-trigger', 'vehicle-unit', 'network-evaluation', 'forecast-results', 'imu-results']);
 
 async function checkLayout(page: Page, projected: boolean) {
   const issue = await page.locator('.scene').evaluate((scene, checkHeight) => {
@@ -28,6 +31,12 @@ for (const viewport of [{ width: 1920, height: 1080 }, { width: 1366, height: 76
   test('projector branding and scene geometry at ' + viewport.width, async ({ page }, testInfo) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    const external: string[] = [];
+    await page.route('**/*', (route) => {
+      if (route.request().url().startsWith(defense)) return route.continue();
+      external.push(route.request().url());
+      return route.abort();
+    });
     for (const scene of scenes) {
       await page.goto(defense + '#projector/' + scene.id + '/' + scene.steps.length);
       await expect(page.locator('.scene')).toHaveAttribute('data-scene', scene.id);
@@ -39,10 +48,18 @@ for (const viewport of [{ width: 1920, height: 1080 }, { width: 1366, height: 76
       if (scene.visual === 'signal') await expect(page.locator('.signal-chart svg')).toBeVisible();
       if (scene.visual === 'video') await expect(page.getByText('Demo recording pending')).toBeVisible();
       await checkLayout(page, true);
-      if (['cover', 'system-architecture', 'forecast-results', 'imu-results'].includes(scene.id)) {
+      if (references.has(scene.id)) {
         await page.screenshot({ path: testInfo.outputPath(scene.id + '.png'), animations: 'disabled' });
       }
+      if (scene.id === 'road-story' || scene.id === 'simulation-demo') {
+        const frame = scene.id === 'road-story' ? 0 : 2;
+        await page.goto(defense + '#projector/' + scene.id + '/' + frame);
+        await expect(page).toHaveURL(new RegExp('/' + frame + '$'));
+        await checkLayout(page, true);
+        await page.screenshot({ path: testInfo.outputPath(scene.id + '-detail.png'), animations: 'disabled' });
+      }
     }
+    expect(external).toEqual([]);
   });
 }
 
@@ -51,7 +68,7 @@ test('audience works on a narrow mobile viewport without external requests', asy
   const pagesBase = audience + 'defense-presentation/';
   const external: string[] = [];
   await page.route('**/*', async (route) => {
-    if (!route.request().url().startsWith(pagesBase)) {
+    if (!route.request().url().startsWith(pagesBase) || route.request().url().includes('/evidence/')) {
       external.push(route.request().url());
       return route.abort();
     }
@@ -74,6 +91,25 @@ test('audience works on a narrow mobile viewport without external requests', asy
   await expect(page.getByRole('heading', { name: 'Private speaker notes' })).toHaveCount(0);
   expect(external).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath('mobile-signal.png'), fullPage: true });
+});
+
+test('original V1 reproduction plays the embedded recording from the simulation cut', async ({ page, request }) => {
+  test.skip(!existsSync('dist/presenter/evidence/v1-recording.mp4'), 'Local source PPTX media unavailable');
+  const response = await request.get(defense + 'evidence/v1-recording.mp4', { headers: { Range: 'bytes=0-31' } });
+  expect(response.status()).toBe(206);
+  await page.goto(defense + '#projector/simulation-demo/2');
+  await page.getByRole('button', { name: 'Invalid signature' }).click();
+  await expect(page.getByRole('status')).toContainText('Report rejected');
+  await page.getByRole('button', { name: 'Valid', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Report accepted');
+  await page.locator('h1').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL(/simulation-demo\/3$/);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(15.5);
+  await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.duration)).toBeCloseTo(30);
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
 });
 
 test('navigation, fullscreen, timers, blackout and private notes synchronize appropriately', async ({ page, context }) => {

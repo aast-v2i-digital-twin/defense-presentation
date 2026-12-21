@@ -9,3 +9,7 @@ Cinzel is for cover and major headings. Montserrat is for technical text and cha
 Use deliberate, reversible progressive disclosure. Motion transitions should follow scene entry or a user action. Use evidence labels and accessible chart values. Allow layouts to stack on narrow screens and keep canvas proportions in projector mode.
 
 The opening road image at `public/images/illustrative-road.jpg` was made with built-in image generation for a fictional blue-hour road scenario near Alexandria. The following SVG views explain braking and occlusion.
+
+Use one dominant visual per scene. Keep the cover’s road and technical linework on the right, preserving headline contrast on the left. Use the panoramic architecture for the physical-to-digital journey, a timeline for forecast context, and an asymmetrical image-and-annotation layout for original evidence. Render photographic and technical source figures at intrinsic proportions. Make the assembly detail legible by framing the original exploded region and attaching a large text callout. Original chart colors and axes retain their meaning even when they differ from the institutional palette.
+
+Use the shared [Motion System](MOTION_SYSTEM.md) for timing. Review content at 1920×1080 and 1366×768, then stack exhibits in reading order on mobile. Keep logos above scene media and leave adequate width for section titles and status text.

@@ -34,7 +34,8 @@ export function validateRegistry(registry: Scene[], schedule: Section[], assetEx
     }
     if (!Number.isInteger(scene.seconds) || scene.seconds <= 0) errors.push('Invalid duration: ' + scene.id);
     for (const asset of scene.assets) {
-      if (!/^(branding|fonts|images|data|demos)\/[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(asset.path)
+      if (!/^(branding|fonts|images|data|demos|evidence)\/[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(asset.path)
+        || (asset.path.startsWith('evidence/') !== (asset.status === 'local'))
         || asset.path.split('/').some((part) => part === '..' || !part)) errors.push('Invalid asset path: ' + asset.path);
       else if (asset.status === 'required' && !assetExists(asset.path)) errors.push('Missing asset: ' + asset.path);
     }

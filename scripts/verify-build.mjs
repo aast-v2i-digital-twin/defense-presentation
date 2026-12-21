@@ -17,6 +17,7 @@ for (const mode of ['audience', 'presenter']) {
   if (mode === 'audience') {
     assert.doesNotMatch(code, /defense-local-speaker-notes-v1|Private speaker notes|Presenter console|aast-v2i-defense-v1|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|ghp_[a-zA-Z0-9]{30,}|GOCSPX-/);
     assert.ok(!existsSync(resolve(dir, 'demos')));
+    assert.ok(!existsSync(resolve(dir, 'evidence')));
     assert.ok(!all.some((path) => /\.private\.json$|[\\/]private[\\/]|[\\/]\.env(?:\.|$)/.test(path)));
   } else {
     assert.match(code, /defense-local-speaker-notes-v1/);

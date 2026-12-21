@@ -1,12 +1,9 @@
 # Assets for final delivery
 
-| Owner | Required material | Integration |
-| --- | --- | --- |
-| Morsy | Camera AI examples, final interpretation and camera evaluation figures | `camera-review` and `camera-evaluation` are marked pending |
-| Abdallah | Actual Proposed Method V1 demo | Put the local MP4 at `public/demos/proposed-method-v1.mp4` |
-| Abdallah | Original packet-loss/delay figures or raw data with uncertainty and series metadata, and an approved AAST Sheraton map export if used as a visual | `network-evaluation` and `simulation-setup` |
-| Omar | Actual system demo | Put the local MP4 at `public/demos/omar-demo.mp4` |
-| Mahmoud | Original four-layer enclosure image and approved mounting reference if available | Replace or supplement the illustrative assembly in `vehicle-unit` |
-| All speakers | Local speaker notes and any supporting approved images | Import notes locally and send reviewed public assets to the integrator |
+- Omar’s actual demo is pending. Place the local recording at `public/demos/omar-demo.mp4` before building the defense. The separate audience build excludes this directory.
+- Morsy must approve the provisional introduction, camera methodology, benchmark and clip scene. The PPTX supplies traces and highest scores. It does not supply the three standalone evaluation recordings.
+- Abdallah’s V1 demo, Sheraton map and both network figures are embedded and extracted. The raw per-run and per-point numerical data are unavailable. Provide them only if exact-data visualization is desired. Preserve the original published axes and legends meanwhile.
+- Mahmoud’s original enclosure concept is extracted. A separate physical prototype photo or manufacturing validation is unavailable.
+- Source media require owner approval for public distribution. Record approvals in the asset inventory before changing the audience allowlist.
 
-Recordings stay local by default. Supply MP4 with a codec verified on the defense browser and rehearse pause, replay and fullscreen on the actual machine. The illustrative road and IMU signal use synthetic examples. Camera and network measurement visuals await original evidence.
+Use `python scripts/audit-pptx.py` to restore local PPTX-derived files. Keep presenter notes in `private/` or browser storage. See the [inventory](ASSET_INVENTORY.md).

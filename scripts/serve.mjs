@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, '..', 'dist', mode);
 await stat(resolve(root, 'index.html'));
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png',
-  '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.json': 'application/json', '.csv': 'text/csv',
 };
 

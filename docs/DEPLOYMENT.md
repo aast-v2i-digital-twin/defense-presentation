@@ -1,6 +1,7 @@
 # Build and delivery
 
 - `npm run build:presenter` creates `dist/presenter` for projector and presenter.
+- A present local PPTX audit stages the allowlisted original evidence in `dist/presenter/evidence`. Treat those binaries as local rehearsal material. The hosted rehearsal deployment stays on its reviewed version until a separate release review.
 - `npm run build:audience` creates `dist/audience` from a separate application entry. It copies only branding and fonts from public directories. Add explicitly approved public media through reviewed application imports or a narrow asset allowlist.
 - `npm run serve -- presenter 4173` serves the defense on loopback using Node.js and supports byte ranges for local media. Start the presenter at `/#presenter/cover`. The projector and presenter must share an origin and browser profile for BroadcastChannel. Two separate computers require another synchronization mechanism.
 - Copy `dist/presenter` and `scripts/serve.mjs` with their relative directories intact if moving the built deck to a machine with Node.js. Stage real recordings before building or copy them into the corresponding dist paths afterwards.

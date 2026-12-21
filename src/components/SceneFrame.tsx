@@ -11,6 +11,15 @@ import { LocalVideo } from './LocalVideo';
 import { ForecastComparison, IMUComparison } from './ComparisonChart';
 import { ForecastDiagram } from '../sections/dashboard-triggering/ForecastDiagram';
 import { HardwareConcept } from '../sections/hardware/HardwareConcept';
+import { CoverArtwork } from '../sections/introduction/CoverArtwork';
+import { Architecture } from '../sections/introduction/Architecture';
+import { AuthenticationExhibit } from '../sections/simulation/AuthenticationExhibit';
+import { NetworkFigures } from '../sections/evaluation-network/NetworkFigures';
+import { CameraModel } from '../sections/camera/CameraModel';
+import { VoteExhibit } from '../sections/consensus/VoteExhibit';
+import { ProtocolExhibit } from '../sections/protocols/ProtocolExhibit';
+import { ResearchMetrics } from './ResearchMetrics';
+import { RehearsalImage } from './RehearsalImage';
 
 const SignalPlot = lazy(() => import('../sections/dashboard-triggering/SignalPlot'));
 
@@ -18,6 +27,7 @@ export function SceneFrame({ scene, step, audience = false, preview = false }: {
   const section = sections.find(({ id }) => id === scene.section)!;
   const cover = scene.visual === 'cover';
   return <article className={`scene scene--${scene.visual}`} data-scene={scene.id}>
+    {cover && <CoverArtwork />}
     <header className="scene-header">
       <UniversityBranding />
       <span>{cover ? 'AASTMT · College of Computing and Information Technology' : section.title}</span>
@@ -29,10 +39,13 @@ export function SceneFrame({ scene, step, audience = false, preview = false }: {
       <p className="cover-subtitle">{scene.content[0]}</p>
     </motion.div> : scene.visual === 'transition' ? <SectionTransition scene={scene} /> :
       <div className="scene-body">
-        <div className="scene-heading"><h1>{scene.title}</h1>{scene.visual !== 'video' && <EvidenceLabel evidence={scene.evidence} />}</div>
+        <div className="scene-heading"><h1>{scene.title}</h1>
+          <div className="scene-status">{scene.provisional && <span className="evidence">Provisional</span>}
+            {scene.visual !== 'video' && <EvidenceLabel evidence={scene.evidence} />}</div>
+        </div>
         <div className="scene-detail">
           <SceneVisual scene={scene} step={step} audience={audience} preview={preview} />
-          {scene.visual !== 'video' && <div className="scene-copy">
+          {!['video', 'phases', 'directions'].includes(scene.visual) && <div className="scene-copy">
             {scene.content.map((line) => <p key={line}>{line}</p>)}
           </div>}
         </div>
@@ -50,11 +63,31 @@ function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: n
     case 'road': return <TechnicalDiagram step={step} />;
     case 'flow': return <AnimatedFlow nodes={scene.diagram ?? []} step={step} />;
     case 'forecast': return <ForecastDiagram step={step} />;
-    case 'signal': return preview ? <div className="video-state">Interactive IMU signal</div> : <Suspense fallback={<p role="status">Loading signal plot…</p>}><SignalPlot /></Suspense>;
+    case 'signal': return preview ? <div className="video-state">Interactive IMU signal</div> : <Suspense fallback={<p role="status">Loading signal plot…</p>}><SignalPlot step={step} /></Suspense>;
     case 'forecast-results': return <ForecastComparison />;
     case 'imu-results': return <IMUComparison />;
     case 'video': return <LocalVideo path={scene.assets[0].path} audience={audience} preview={preview} />;
-    case 'hardware': return <HardwareConcept step={step} />;
+    case 'hardware': return <HardwareConcept key={step} step={step} audience={audience} />;
+    case 'architecture': return <Architecture step={step} dashboard={scene.section === 'dashboard'} />;
+    case 'authentication': return <AuthenticationExhibit step={step} audience={audience} preview={preview} />;
+    case 'network-results': return <NetworkFigures key={step} step={step} audience={audience} />;
+    case 'votes': return <VoteExhibit step={step} />;
+    case 'protocol': return <ProtocolExhibit />;
+    case 'camera-model': return <CameraModel step={step} />;
+    case 'camera-metrics': return <ResearchMetrics />;
+    case 'conclusion': return <ResearchMetrics closing />;
+    case 'camera-clips': return <figure className="source-still">
+      <RehearsalImage file="camera-clips.png" alt="Original camera experiment score traces for three road clips" audience={audience}
+        fallback={<p>Clip maxima · 0.55, 0.44, 0.15</p>} />
+    </figure>;
+    case 'simulation-map': return <figure className="source-still">
+      <RehearsalImage file="sheraton-map.png" alt="AAST Sheraton road network based on OpenStreetMap" audience={audience}
+        fallback={<p>AAST Sheraton · OpenStreetMap-based simulation network</p>} />
+    </figure>;
+    case 'phases': return <ol className="phase-lines">{scene.content.map((line, i) =>
+      <li key={line} aria-current={i === step ? 'step' : undefined}>{line}</li>)}</ol>;
+    case 'directions': return <ol className="phase-lines future-directions">{scene.content.map((line, i) =>
+      <li key={line} aria-current={Math.floor(i / 2) === step ? 'step' : undefined}>{line}</li>)}</ol>;
     default: return null;
   }
 }

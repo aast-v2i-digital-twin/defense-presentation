@@ -1,22 +1,36 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
-import { AnimatedFlow } from '../../components/AnimatedFlow';
+import { useId, useState } from 'react';
 
-const layers = ['Camera and status', 'Raspberry Pi 4B / 3B', 'MPU6050 and NEO-7 GPS', 'Power components and buzzer'];
-export function HardwareConcept({ step }: { step: number }) {
-  const [selected, setSelected] = useState(0);
-  return <div className="hardware-diagram">
-    {step < 2 && <div className="layers" aria-label="Illustrative four-layer enclosure">
-      {layers.map((label, index) => <motion.button key={label} aria-pressed={selected === index} layout
-        className={step ? 'layer-expanded' : ''} animate={{ x: step ? 0 : index * 5 }}
-        onClick={() => setSelected(index)}>{label}</motion.button>)}
-      <p aria-live="polite">{layers[selected]}</p>
-    </div>}
-    {step === 2 && <svg className="mounting" viewBox="0 0 500 108" role="img" aria-label="Illustrative in-vehicle mounting location">
-      <path d="M24 89h452M100 86l40-61h200l61 61M141 27l31 59m171-59-18 59" fill="none" stroke="#9FB0CC" strokeWidth="4" />
-      <rect x="262" y="67" width="47" height="18" fill="#5CE1FF" />
-      <text x="207" y="56" fill="#F6EFDC" fontSize="17">Vehicle unit</text>
-    </svg>}
-    {step === 3 && <AnimatedFlow nodes={['Vehicle sensors', 'Raspberry Pi', 'Roadside router', 'Backend']} step={3} />}
+const layers = [
+  { label: 'Top shell and GPS window', description: 'The window exposes the GPS antenna to the sky.', y: 340, h: 58 },
+  { label: 'Sensor carrier plate', description: 'Carries the MPU6050 and NEO-7 GPS.', y: 411, h: 68 },
+  { label: 'Raspberry Pi compute layer', description: 'Pi 4B in Vehicle 1 and Pi 3B in Vehicle 2.', y: 472, h: 57 },
+  { label: 'Camera and power base', description: 'Houses the road-facing camera and power components.', y: 519, h: 64 },
+];
+
+export function HardwareConcept({ audience, step }: { audience: boolean; step: number }) {
+  const [selection, setSelection] = useState<number | null>(null);
+  const [missing, setMissing] = useState(false);
+  const clipping = useId();
+  const active = selection ?? Math.min(step, layers.length - 1);
+  const layer = layers[active];
+  return <div className="exhibit-split enclosure-exhibit">
+    <figure className="enclosure-plate">
+      {audience || missing ? <svg viewBox="0 0 450 330" role="img" aria-label="Schematic of four enclosure layers">
+        {[72,127,182,237].map((y,i) => <path key={y} d={`M70 ${y}l125 -30 150 28-121 35z`} fill={active === i ? '#d4af5a' : '#223e5f'} stroke="#9fb0cc" strokeWidth="2" />)}
+      </svg> : <svg className="original-enclosure" viewBox="94 335 176 252" role="img" aria-label="Original four-layer enclosure illustration, focused on the exploded view">
+        <defs><clipPath id={clipping}><rect x="94" y="335" width="176" height="252" /></clipPath></defs>
+        <g clipPath={`url(#${clipping})`}>
+          <image href="./evidence/enclosure.jpeg" width="1076" height="605" onError={() => setMissing(true)} />
+          <rect x="103" y={layer.y} width="160" height={layer.h} fill="none" stroke="#a8823a" strokeWidth="2.3" rx="3" />
+        </g>
+      </svg>}
+      <figcaption>Enclosure design concept · {audience || missing ? 'schematic' : 'original assembly detail'}</figcaption>
+    </figure>
+    <div className="exhibit-aside">
+      <h2>Four-layer assembly</h2>
+      <ol className="layer-select">{layers.map(({ label }, i) => <li key={label}>
+        <button aria-pressed={active === i} onClick={() => setSelection(i)}>{label}</button></li>)}</ol>
+      <p aria-live="polite">{layer.description}</p>
+    </div>
   </div>;
 }
