@@ -8,7 +8,9 @@ export function ForecastComparison() {
   return <div className="results-grid">
     <figure className="bars">
       <figcaption>Mean absolute error · m/s</figcaption>
-      <div className="axis" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((tick) => <span key={tick}>{tick}</span>)}</div>
+      <div className="bar-row" aria-hidden="true">
+        <div className="axis">{[0, 1, 2, 3, 4, 5].map((tick) => <span key={tick}>{tick}</span>)}</div>
+      </div>
       {forecastResults.map(({ model, mae }, index) => <div className={'bar-row' + (index === 4 ? ' bar-selected' : '')} key={model}>
         <span>{model}</span>
         <div className="bar-track">

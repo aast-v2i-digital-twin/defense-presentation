@@ -48,21 +48,24 @@ for (const viewport of [{ width: 1920, height: 1080 }, { width: 1366, height: 76
 
 test('audience works on a narrow mobile viewport without external requests', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 720 });
+  const pagesBase = audience + 'defense-presentation/';
   const external: string[] = [];
-  await page.route('**/*', (route) => {
-    if (!route.request().url().startsWith(audience)) {
+  await page.route('**/*', async (route) => {
+    if (!route.request().url().startsWith(pagesBase)) {
       external.push(route.request().url());
       return route.abort();
     }
-    return route.continue();
+    const url = audience + route.request().url().slice(pagesBase.length);
+    return route.fulfill({ response: await route.fetch({ url }) });
   });
   for (const scene of scenes) {
-    await page.goto(audience + '#' + scene.id + '/' + scene.steps.length);
+    await page.goto(pagesBase + '#' + scene.id + '/' + scene.steps.length);
     await expect(page.locator('.scene')).toHaveAttribute('data-scene', scene.id);
     await page.evaluate(() => document.fonts.ready);
     await checkLayout(page, false);
   }
   await page.getByRole('combobox').selectOption(String(scenes.findIndex((scene) => scene.id === 'road-story')));
+  await expect.poll(() => page.locator('.road-photo').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Next step' }).click();
   await expect(page).toHaveURL(/road-story\/1$/);
   await page.getByRole('combobox').selectOption(String(scenes.findIndex((scene) => scene.id === 'imu-trigger')));
