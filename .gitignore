@@ -1,0 +1,10 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+private/
+*.private.json
+.env
+.env.*
+public/demos/*
+!public/demos/.gitkeep

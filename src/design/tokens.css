@@ -1,0 +1,20 @@
+:root {
+  --navy: #0B1730;
+  --navy-2: #0F1F3F;
+  --ink: #071022;
+  --gold: #D4AF5A;
+  --gold-2: #F3D98B;
+  --gold-3: #A8823A;
+  --cream: #F6EFDC;
+  --muted: #9FB0CC;
+  --cyan: #5CE1FF;
+  --green: #7DE0A8;
+  --red: #FF7988;
+  --amber: #FFC079;
+  --line: #34486A;
+  --gold-grad: linear-gradient(100deg, #A8823A 0%, #F3D98B 30%, #D4AF5A 50%, #FFF3C4 62%, #B8913F 100%);
+  --font-display: Cinzel, Georgia, serif;
+  --font-body: Montserrat, system-ui, sans-serif;
+  --font-intro: 'Cormorant Garamond', Georgia, serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+}

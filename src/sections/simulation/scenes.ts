@@ -1,0 +1,6 @@
+import type { Scene } from '../../engine/SceneContract';
+export const simulationScenes: Scene[] = [
+  { id: 'simulation-start', section: 'simulation', owner: 'Abdallah', title: 'Simulation', seconds: 15, sources: ['Canva 19–21'], content: ['Traffic and communication under controlled simulation conditions.'], steps: [], assets: [], evidence: 'concept', visual: 'transition' },
+  { id: 'simulation-setup', section: 'simulation', owner: 'Abdallah', title: 'AAST Sheraton simulation setup', seconds: 105, sources: ['Canva 19–21'], content: ['The AAST Sheraton map is based on OpenStreetMap. SUMO models vehicle movement, and OMNeT++ with Veins models communication.', 'One RSU receives and checks messages. The map and traffic stay the same across unsecured, shared keys, ECDSA and proposed method V1 conditions.'], steps: [], assets: [], evidence: 'concept', visual: 'text' },
+  { id: 'simulation-demo', section: 'simulation', owner: 'Abdallah', title: 'Proposed Method V1 in Action', seconds: 180, sources: ['Canva 19–21'], content: ['Abdallah’s implementation recording is pending.'], steps: [], assets: [{ path: 'demos/proposed-method-v1.mp4', status: 'pending' }], evidence: 'pending', visual: 'video', placeholder: true },
+];
