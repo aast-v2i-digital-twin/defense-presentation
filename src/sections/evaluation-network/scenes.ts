@@ -1,0 +1,4 @@
+import type { Scene } from '../../engine/SceneContract';
+export const networkEvaluationScenes: Scene[] = [
+  { id: 'network-evaluation', section: 'evaluation', owner: 'Abdallah', title: 'Packet loss and delay', seconds: 120, sources: ['Canva 28'], content: ['Packet loss measures messages that do not arrive. Delay measures how long a message waits.', 'Each point averages 150 runs. Shaded uncertainty represents ±1 standard deviation. Verification times are PC measurements multiplied by 20.', 'In the reported simulation conditions, V1 handles approximately 25 cars per RSU versus approximately 68 for ECDSA. Two checks per message contribute to the increased cost.', 'Original figures or raw data are pending.'], steps: [], assets: [], evidence: 'measured', visual: 'text', placeholder: true },
+];
