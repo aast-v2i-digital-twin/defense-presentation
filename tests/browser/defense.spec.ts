@@ -191,3 +191,89 @@ test('local demo plays, pauses, replays and enters fullscreen with a temporary r
     await unlink(file);
   }
 });
+
+test('presenter console allocates 55-60% to speaker notes with font size, expanded mode, and replay', async ({ page, context }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(defense + '#presenter/cover');
+
+  const notesBox = await page.locator('.private-notes').boundingBox();
+  const workspaceBox = await page.locator('.presenter-workspace').boundingBox();
+  expect(notesBox).not.toBeNull();
+  expect(workspaceBox).not.toBeNull();
+  const ratio = notesBox!.width / workspaceBox!.width;
+  expect(ratio).toBeGreaterThanOrEqual(0.54);
+  expect(ratio).toBeLessThanOrEqual(0.63);
+
+  await expect(page.getByText(/Speaker \(Morsy\)/)).toBeVisible();
+  await page.getByRole('button', { name: 'Increase note font size' }).click();
+  await expect(page.getByText('22px')).toBeVisible();
+  await page.getByRole('button', { name: 'Expand notes' }).click();
+  await expect(page.locator('.presenter-side')).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath('presenter-expanded.png') });
+  await page.getByRole('button', { name: 'Exit expanded notes' }).click();
+  await expect(page.locator('.presenter-side')).toHaveCount(1);
+  await page.screenshot({ path: testInfo.outputPath('presenter-standard.png') });
+
+  const popup = context.waitForEvent('page');
+  await page.getByRole('link', { name: 'Open projector window' }).click();
+  const projector = await popup;
+  await expect(projector.locator('.scene')).toHaveAttribute('data-scene', 'cover');
+  await page.getByRole('button', { name: 'Replay scene' }).click();
+  await expect(projector.locator('.scene')).toHaveAttribute('data-scene', 'cover');
+});
+
+test('public audience exhibition supports IMU fallback, hardware explorer, results, library, and roadmap on mobile', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const external: string[] = [];
+  await page.route('**/*', (route) => {
+    if (route.request().url().startsWith(audience)) return route.continue();
+    external.push(route.request().url());
+    return route.abort();
+  });
+
+  await page.goto(audience);
+  await expect(page.getByRole('heading', { name: /Vehicle-to-Infrastructure Digital Twin/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Defense Invitation/ })).toBeVisible();
+
+  // IMU Challenge
+  await page.getByRole('button', { name: 'IMU Challenge', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'IMU Triggering Challenge' })).toBeVisible();
+  await expect(page.getByText(/not physical validation of the original research model/i)).toBeVisible();
+  await expect(page.getByText(/Do not hit, drop, throw, or violently shake/i)).toBeVisible();
+  await page.getByRole('button', { name: /Gentle rotation only/ }).click();
+  await expect(page.getByRole('img', { name: /Live gyroscope angular rate waveform/ })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('audience-imu-mobile.png'), fullPage: true });
+
+  // Results Explorer
+  await page.getByRole('button', { name: 'Results', exact: true }).click();
+  await expect(page.getByText('Spatial LSTM · 3.268 m/s MAE')).toBeVisible();
+  await page.getByRole('tab', { name: 'IMU Benchmark' }).click();
+  await expect(page.getByText('95.52%', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'V2I Authentication' }).click();
+  await expect(page.getByText('10,650 (150 / point)')).toBeVisible();
+
+  // Hardware Explorer
+  await page.getByRole('button', { name: 'Hardware', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Hardware Explorer' })).toBeVisible();
+  await page.getByRole('button', { name: /3\. Raspberry Pi compute layer/ }).click();
+  await expect(page.locator('.hardware-callout')).toContainText('Raspberry Pi 4B');
+  await page.getByRole('button', { name: 'Show assembled stack' }).click();
+  await expect(page.getByRole('button', { name: 'Show exploded layers' })).toBeVisible();
+
+  // Research Library
+  await page.getByRole('button', { name: 'Papers', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Research-Paper Library' })).toBeVisible();
+  await page.getByPlaceholder(/Search by topic/).fill('Raft');
+  await expect(page.locator('.paper-card')).toHaveCount(1);
+  await expect(page.locator('.paper-card')).toContainText('Ongaro');
+
+  // GP2 Roadmap
+  await page.getByRole('button', { name: 'GP2 Roadmap', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Graduation Project 2 Roadmap' })).toBeVisible();
+  await expect(page.locator('.roadmap-card')).toHaveCount(6);
+
+  // Verify zero horizontal overflow and zero external runtime requests
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  expect(overflow).toBe(false);
+  expect(external).toEqual([]);
+});

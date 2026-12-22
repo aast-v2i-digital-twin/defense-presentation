@@ -13,6 +13,7 @@
     "build:presenter": "vite build",
     "build:audience": "vite build --mode audience",
     "build": "npm run build:presenter && npm run build:audience",
+    "sync:invitation": "node scripts/sync-public-exhibition.mjs",
     "serve": "node scripts/serve.mjs",
     "test:browser": "playwright test",
     "verify:build": "node scripts/verify-build.mjs"

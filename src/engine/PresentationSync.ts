@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { scenes } from './SceneRegistry';
-import { beginSection, initialClock, type ClockState } from './Timing';
+import { beginSection, beginSpeaker, initialClock, type ClockState } from './Timing';
 import type { Position } from './Navigation';
 
 interface Snapshot {
   position: Position;
   clock: ClockState;
   black: boolean;
+  replayNonce: number;
   revision: number;
   author: string;
 }
@@ -14,7 +15,7 @@ type SyncMessage = { type: 'request' } | { type: 'snapshot'; state: Snapshot };
 
 export function usePresentationSync(position: Position) {
   const [state, setState] = useState<Snapshot>(() => ({
-    position, clock: initialClock, black: false, revision: 0, author: '',
+    position, clock: initialClock, black: false, replayNonce: 0, revision: 0, author: '',
   }));
   const [author] = useState(() => crypto.randomUUID());
   const latest = useRef(state);
@@ -48,8 +49,12 @@ export function usePresentationSync(position: Position) {
     const patch = change(current, now);
     if (!Object.keys(patch).length) return;
     const next = { ...current, ...patch, revision: Math.max(now, current.revision + 1), author };
-    if (scenes[next.position.index].section !== scenes[current.position.index].section) {
+    const prevScene = scenes[current.position.index];
+    const nextScene = scenes[next.position.index];
+    if (nextScene.section !== prevScene.section) {
       next.clock = beginSection(next.clock, now);
+    } else if (nextScene.owner !== prevScene.owner) {
+      next.clock = beginSpeaker(next.clock, now);
     }
     latest.current = next;
     setState(next);

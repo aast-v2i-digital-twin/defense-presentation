@@ -59,9 +59,11 @@ npm run serve -- presenter 4173
 
 ---
 
-## 4. Public Audience Website (GitHub Pages)
+## 4. Public Audience Website (Invitation Entry Point + Unified Exhibition)
+
+The permanent public entry point is the invitation website at `https://aast-v2i-digital-twin.github.io/digital-twin/` (`aast-v2i-digital-twin/digital-twin`, branch `invitation`).
 
 The audience build (`npm run build:audience` → `dist/audience`) is a separate entry point containing **only** reviewed public assets (exact logos, local WOFF2 fonts, approved illustrations) and zero presenter code, speaker notes, or `evidence/` binaries (enforced by `npm run verify:build`).
 
-- **Publishing:** Manual GitHub Actions dispatch in [`.github/workflows/audience-pages.yml`](../.github/workflows/audience-pages.yml), allowed **only** from `main` with explicit confirmation input `PUBLISH` into the `github-pages` environment.
+- **Integrating into the invitation website:** Run `npm run build && npm run verify:build && npm run sync:invitation` to stage `dist/audience/` into `../digital-twin/exhibition/`, then commit and push the `invitation` branch of `aast-v2i-digital-twin/digital-twin` so the unified exhibition is served at `https://aast-v2i-digital-twin.github.io/digital-twin/exhibition/`.
 - **Local audience verification:** `npm run serve -- audience 4174` → `http://127.0.0.1:4174/`.

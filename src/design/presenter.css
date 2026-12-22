@@ -1,0 +1,335 @@
+/* Dedicated presenter console layout — imported only by apps/defense/main.tsx */
+
+.presenter {
+  max-width: 1680px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 1rem 1.35rem;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0.85rem;
+}
+
+@media (min-width: 1024px) {
+  .presenter {
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+.presenter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.presenter-identity h1 {
+  font: 700 1.45rem/1.15 var(--font-display);
+  color: var(--gold-2);
+}
+
+.presenter-identity p {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+
+.button--primary {
+  background: rgba(212, 175, 90, 0.16);
+  border-color: var(--gold);
+  color: var(--gold-2);
+  font-weight: 600;
+}
+
+.button--primary:hover {
+  background: rgba(212, 175, 90, 0.28);
+  border-color: var(--gold-2);
+}
+
+.presenter-timing {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem 1.4rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: rgba(15, 31, 63, 0.65);
+}
+
+.timer-block {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.timer-block span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.timer-block strong {
+  font: 600 1.02rem/1.2 var(--font-mono);
+  color: var(--cream);
+}
+
+.timer-block strong.warning {
+  color: var(--amber);
+}
+
+.timer-block--handover {
+  min-width: 13rem;
+}
+
+/* Main workspace: ~58% dedicated to speaker notes, ~42% to scene previews */
+.presenter-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
+}
+
+.presenter--expanded .presenter-workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Private speaker notes panel */
+.private-notes {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  min-height: 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid rgba(212, 175, 90, 0.34);
+  border-radius: 0.45rem;
+  background: linear-gradient(180deg, rgba(15, 31, 63, 0.86), rgba(7, 16, 34, 0.94));
+}
+
+.notes-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.notes-heading h2 {
+  font: 700 1.05rem/1.2 var(--font-display);
+  color: var(--gold-2);
+  margin: 0;
+}
+
+.notes-scene-meta {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.notes-scene-meta strong {
+  color: var(--cream);
+}
+
+.notes-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.notes-font-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: rgba(7, 16, 34, 0.7);
+}
+
+.notes-font-group button {
+  padding: 0.28em 0.55em;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.notes-font-readout {
+  min-width: 2.9rem;
+  text-align: center;
+  font: 600 0.82rem var(--font-mono);
+  color: var(--cyan);
+}
+
+.notes-expand-btn[aria-pressed='true'] {
+  background: rgba(92, 225, 255, 0.16);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.notes-editor-wrap {
+  min-height: 0;
+  display: flex;
+}
+
+.notes-textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 16rem;
+  padding: 1.15rem 1.3rem;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  color: var(--cream);
+  background: rgba(7, 16, 34, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.notes-textarea:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(92, 225, 255, 0.16);
+}
+
+.notes-textarea::placeholder {
+  color: rgba(159, 176, 204, 0.65);
+}
+
+.notes-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.notes-io {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.notes-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  padding: 0.42em 0.72em;
+  background: var(--navy-2);
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.notes-file-btn:hover {
+  border-color: var(--cyan);
+}
+
+.notes-file-btn input {
+  width: 0.1px;
+  height: 0.1px;
+  opacity: 0;
+  position: absolute;
+  pointer-events: none;
+}
+
+.notes-local-badge {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.notes-status {
+  font-size: 0.82rem;
+  color: var(--cyan);
+}
+
+/* Right column: Current & Next scene previews */
+.presenter-side {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.presenter-previews {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  align-content: start;
+}
+
+.preview-card {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: rgba(11, 23, 48, 0.72);
+  min-width: 0;
+}
+
+.preview-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.preview-card-head h2 {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--gold-2);
+  margin: 0;
+}
+
+.preview-card-head span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.preview-end {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 0.3rem;
+}
+
+.presenter-nav {
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+}
+
+.presenter-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+.presenter-jump select {
+  max-width: min(100%, 24rem);
+}
+
+@media (max-width: 1023px) {
+  .presenter-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .notes-textarea {
+    min-height: 22rem;
+  }
+  .presenter-previews {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+}

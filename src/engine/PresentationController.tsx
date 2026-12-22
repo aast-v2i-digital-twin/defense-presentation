@@ -37,6 +37,7 @@ export function PresentationController() {
     return position === current.position ? {} : { position };
   }), [update]);
   const toggleBlack = useCallback(() => update((current) => ({ black: !current.black })), [update]);
+  const replay = useCallback(() => update((current) => ({ replayNonce: (current.replayNonce ?? 0) + 1 })), [update]);
   const fullscreen = useCallback(() => {
     if (mode !== 'projector') return;
     const operation = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
@@ -45,9 +46,11 @@ export function PresentationController() {
 
   useKeyboardNavigation(navigate, fullscreen, toggleBlack);
   return mode === 'presenter'
-    ? <PresenterMode position={state.position} clock={state.clock} black={state.black} navigate={navigate}
+    ? <PresenterMode position={state.position} clock={state.clock} black={state.black} replayNonce={state.replayNonce}
+        navigate={navigate}
         jump={(index) => update(() => ({ position: { index, step: 0 } }))}
+        replay={replay}
         toggleTimer={() => update((current, now) => ({ clock: toggleClock(current.clock, now) }))}
         resetTimer={() => update(() => ({ clock: initialClock }))} toggleBlack={toggleBlack} />
-    : <ProjectorMode scene={scene} step={step} black={state.black} />;
+    : <ProjectorMode scene={scene} step={step} black={state.black} replayNonce={state.replayNonce} />;
 }
