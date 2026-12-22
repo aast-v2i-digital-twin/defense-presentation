@@ -1,0 +1,18 @@
+.net-chart { display: grid; gap: 0.4em; margin: 0; min-width: 0; }
+.net-chart svg { width: 100%; height: auto; touch-action: none; background: radial-gradient(ellipse at 50% 40%, #0e2242 0%, #071226 80%); border: 1px solid rgba(92, 225, 255, 0.18); }
+.net-tabs { font-size: 0.8em; }
+.net-axis line { stroke: #1E365C; stroke-width: 1; }
+.net-axis text { fill: var(--muted); font: 15px var(--font-mono); }
+.net-limit { stroke: var(--cream); stroke-width: 1.6; stroke-dasharray: 9 7; opacity: 0.7; }
+.net-limit-label { fill: var(--cream); font: 600 15px var(--font-mono); }
+.net-capacity line { stroke-width: 1.4; stroke-dasharray: 3 5; }
+.net-capacity text { font: 600 15px var(--font-mono); }
+.net-hover line { stroke: var(--cream); stroke-opacity: 0.35; }
+.net-hover circle { stroke: #071022; stroke-width: 2; }
+.net-legend { display: flex; flex-wrap: wrap; gap: 0.3em 1em; font-size: 0.72em; color: var(--cream); }
+.net-legend span { display: inline-flex; align-items: center; gap: 0.4em; }
+.net-legend i { width: 1.1em; height: 0.3em; display: inline-block; }
+.net-legend b { color: var(--gold-2); font-family: var(--font-mono); font-weight: 600; }
+.net-legend em { color: var(--muted); font-style: normal; }
+.net-note { color: var(--muted); font-size: 0.72em; }
+.scene--network-results .scene-detail { flex: 1 1 auto; min-height: 0; }

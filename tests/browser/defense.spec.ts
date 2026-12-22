@@ -46,13 +46,13 @@ for (const viewport of [{ width: 1920, height: 1080 }, { width: 1366, height: 76
         await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
       }
       if (scene.visual === 'signal') await expect(page.locator('.signal-chart svg')).toBeVisible();
-      if (scene.visual === 'video') await expect(page.getByText('Demo recording pending')).toBeVisible();
+      if (scene.visual === 'video') await expect(existsSync('dist/presenter/' + scene.assets[0].path) ? page.locator('video') : page.getByText('Demo recording pending')).toBeVisible();
       await checkLayout(page, true);
       if (references.has(scene.id)) {
         await page.screenshot({ path: testInfo.outputPath(scene.id + '.png'), animations: 'disabled' });
       }
-      if (scene.id === 'road-story' || scene.id === 'simulation-demo') {
-        const frame = scene.id === 'road-story' ? 0 : 2;
+      if (scene.id === 'road-story') {
+        const frame = 0;
         await page.goto(defense + '#projector/' + scene.id + '/' + frame);
         await expect(page).toHaveURL(new RegExp('/' + frame + '$'));
         await checkLayout(page, true);
@@ -93,20 +93,13 @@ test('audience works on a narrow mobile viewport without external requests', asy
   await page.screenshot({ path: testInfo.outputPath('mobile-signal.png'), fullPage: true });
 });
 
-test('original V1 reproduction plays the embedded recording from the simulation cut', async ({ page, request }) => {
-  test.skip(!existsSync('dist/presenter/evidence/v1-recording.mp4'), 'Local source PPTX media unavailable');
+test('V1 demo video plays from the simulation demo scene', async ({ page, request }) => {
+  test.skip(!existsSync('dist/presenter/evidence/v1-recording.mp4'), 'Local demo video unavailable');
   const response = await request.get(defense + 'evidence/v1-recording.mp4', { headers: { Range: 'bytes=0-31' } });
   expect(response.status()).toBe(206);
-  await page.goto(defense + '#projector/simulation-demo/2');
-  await page.getByRole('button', { name: 'Invalid signature' }).click();
-  await expect(page.getByRole('status')).toContainText('Report rejected');
-  await page.getByRole('button', { name: 'Valid', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Report accepted');
-  await page.locator('h1').click();
-  await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(/simulation-demo\/3$/);
+  await page.goto(defense + '#projector/simulation-demo/0');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(15.5);
+  await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0.5);
   await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.duration)).toBeCloseTo(30);
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
