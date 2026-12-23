@@ -71,7 +71,7 @@ function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: n
     case 'forecast-results': return <ForecastComparison />;
     case 'imu-results': return <IMUComparison />;
     case 'video': return <LocalVideo path={scene.assets[0].path} audience={audience} preview={preview} />;
-    case 'hardware': return <HardwareConcept key={step} step={step} audience={audience} />;
+    case 'hardware': return <HardwareConcept step={step} audience={audience} />;
     case 'architecture': return scene.section === 'dashboard'
       ? <DigitalTwinFilm step={step} audience={audience} preview={preview} />
       : <Architecture step={step} dashboard={false} />;

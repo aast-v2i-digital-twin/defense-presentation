@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { ThreeEnclosure, ENCLOSURE_HOTSPOTS, type HotspotDef } from '../components/ThreeEnclosure';
 
 interface LayerItem {
   id: string;
@@ -53,11 +54,61 @@ const COMPONENTS = [
   { name: 'Reused Roadside Router', role: 'Provides roadside Wi-Fi and local IEEE 802.11s bridging, forwarding verified reports over TLS to the backend.' },
 ];
 
+function shouldUseWebGL(): boolean {
+  if (typeof window === 'undefined' || !window.WebGLRenderingContext) return false;
+  // Constrained mobile device heuristic: keep the lightweight SVG schematic instead of WebGL.
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  if (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 2) return false;
+  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 1) return false;
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
 export function HardwareExplorer() {
   const [activeId, setActiveId] = useState<string>('sensor-carrier');
+  const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
   const [exploded, setExploded] = useState(true);
+  const [webgl, setWebgl] = useState<boolean | null>(null);
+  const [fallbackReason, setFallbackReason] = useState<string | null>(null);
+  const checked = useRef(false);
+
+  useEffect(() => {
+    if (checked.current) return;
+    checked.current = true;
+    const ok = shouldUseWebGL();
+    setWebgl(ok);
+    if (!ok) setFallbackReason('WebGL unavailable or constrained device detected');
+  }, []);
 
   const activeLayer = LAYERS.find((layer) => layer.id === activeId) ?? LAYERS[0];
+  const activeHotspot: HotspotDef | undefined = activeHotspotId
+    ? ENCLOSURE_HOTSPOTS.find((h) => h.id === activeHotspotId)
+    : undefined;
+
+  const handleHotspot = useCallback((id: string) => {
+    const def = ENCLOSURE_HOTSPOTS.find((h) => h.id === id);
+    if (!def) return;
+    setActiveHotspotId(def.id);
+    setActiveId(def.layer);
+  }, []);
+
+  const handleLayerSelect = useCallback((layerId: string) => {
+    setActiveId(layerId);
+    setActiveHotspotId((prev) => {
+      if (!prev) return null;
+      const current = ENCLOSURE_HOTSPOTS.find((h) => h.id === prev);
+      return current?.layer === layerId ? prev : null;
+    });
+  }, []);
+
+  const handleFallback = useCallback((reason: string) => {
+    setFallbackReason(reason);
+    setWebgl(false);
+  }, []);
 
   return (
     <section className="exhibit-section" aria-labelledby="hardware-explorer-title">
@@ -70,65 +121,98 @@ export function HardwareExplorer() {
             edge nodes to the backend twin.
           </p>
         </div>
-        <button type="button" aria-pressed={exploded} onClick={() => setExploded((prev) => !prev)}>
-          {exploded ? 'Show assembled stack' : 'Show exploded layers'}
-        </button>
       </div>
 
       <div className="hardware-grid">
         <figure className="hardware-stage">
-          <svg
-            viewBox="0 0 440 340"
-            role="img"
-            aria-label={`Interactive four-layer vehicle-unit enclosure schematic, ${exploded ? 'exploded' : 'assembled'} view`}
-          >
-            {LAYERS.map((layer) => {
-              const selected = layer.id === activeId;
-              const y = exploded ? layer.explodedY : layer.assembledY;
-              return (
-                <g
-                  key={layer.id}
-                  transform={`translate(0 ${y})`}
-                  className="hardware-layer-group"
-                  onClick={() => setActiveId(layer.id)}
-                  style={{ cursor: 'pointer', transition: 'transform 260ms ease' }}
-                >
-                  <path
-                    d="M74 28 L215 0 L366 26 L225 56 Z"
-                    fill={selected ? 'rgba(212, 175, 90, 0.85)' : 'rgba(26, 52, 88, 0.88)'}
-                    stroke={selected ? '#F3D98B' : '#5CE1FF'}
-                    strokeWidth={selected ? 2.4 : 1.3}
-                  />
-                  <circle cx="342" cy="26" r="6" fill={selected ? '#5CE1FF' : '#D4AF5A'} />
-                  <text
-                    x="218"
-                    y="32"
-                    textAnchor="middle"
-                    fill={selected ? '#071022' : '#F6EFDC'}
-                    fontSize="11.5"
-                    fontWeight="700"
-                    fontFamily="var(--font-body)"
+          {webgl === null ? (
+            <div className="enclosure-loading-placeholder" role="status">
+              Loading offline 3D enclosure model…
+            </div>
+          ) : webgl ? (
+            <ThreeEnclosure
+              exploded={exploded}
+              activeId={activeId}
+              activeHotspotId={activeHotspotId}
+              onHotspot={handleHotspot}
+              onLayerHighlight={handleLayerSelect}
+              onFallback={handleFallback}
+            />
+          ) : (
+            <svg
+              viewBox="0 0 440 340"
+              role="img"
+              aria-label={`Interactive four-layer vehicle-unit enclosure schematic, ${exploded ? 'exploded' : 'assembled'} view`}
+            >
+              {LAYERS.map((layer) => {
+                const selected = layer.id === activeId;
+                const y = exploded ? layer.explodedY : layer.assembledY;
+                return (
+                  <g
+                    key={layer.id}
+                    transform={`translate(0 ${y})`}
+                    className="hardware-layer-group"
+                    onClick={() => handleLayerSelect(layer.id)}
+                    style={{ cursor: 'pointer', transition: 'transform 260ms ease' }}
                   >
-                    {layer.label}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+                    <path
+                      d="M74 28 L215 0 L366 26 L225 56 Z"
+                      fill={selected ? 'rgba(212, 175, 90, 0.85)' : 'rgba(26, 52, 88, 0.88)'}
+                      stroke={selected ? '#F3D98B' : '#5CE1FF'}
+                      strokeWidth={selected ? 2.4 : 1.3}
+                    />
+                    <circle cx="342" cy="26" r="6" fill={selected ? '#5CE1FF' : '#D4AF5A'} />
+                    <text
+                      x="218"
+                      y="32"
+                      textAnchor="middle"
+                      fill={selected ? '#071022' : '#F6EFDC'}
+                      fontSize="11.5"
+                      fontWeight="700"
+                      fontFamily="var(--font-body)"
+                    >
+                      {layer.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+
+          <div className="hotspot-chips" role="group" aria-label="Enclosure component hotspots">
+            {ENCLOSURE_HOTSPOTS.map((spot) => (
+              <button
+                key={spot.id}
+                type="button"
+                className="hotspot-chip"
+                aria-pressed={activeHotspotId === spot.id}
+                onClick={() => handleHotspot(spot.id)}
+              >
+                {spot.name}
+              </button>
+            ))}
+          </div>
+
           <figcaption>
-            Tap any layer or hotspot button to inspect its role. Interactive 3D GLB/glTF enclosure model tracked for
-            Mahmoud&apos;s hardware update.
+            {webgl === true
+              ? 'Offline 3D GLB concept enclosure (WebGL). Drag to rotate, scroll to zoom, or use camera controls and component hotspots. Static SVG schematic shown when WebGL is unavailable.'
+              : `Static schematic fallback${fallbackReason ? ` (${fallbackReason})` : ''}. Tap any layer or component hotspot to inspect its role.`}
           </figcaption>
         </figure>
 
         <div className="hardware-detail">
-          <div className="layer-buttons" role="group" aria-label="Enclosure layer hotspots">
+          <div className="button-row">
+            <button type="button" aria-pressed={exploded} onClick={() => setExploded((prev) => !prev)}>
+              {exploded ? 'Show assembled stack' : 'Show exploded layers'}
+            </button>
+          </div>
+          <div className="layer-buttons" role="group" aria-label="Enclosure layer controls">
             {LAYERS.map((layer) => (
               <button
                 key={layer.id}
                 type="button"
                 aria-pressed={layer.id === activeId}
-                onClick={() => setActiveId(layer.id)}
+                onClick={() => handleLayerSelect(layer.id)}
               >
                 <strong>{layer.label}</strong>
                 <span>{layer.components}</span>
@@ -138,6 +222,11 @@ export function HardwareExplorer() {
 
           <div className="hardware-callout" aria-live="polite">
             <h3>{activeLayer.label}</h3>
+            {activeHotspot && (
+              <p className="hotspot-active-note">
+                Selected component: <strong>{activeHotspot.name}</strong> — {activeHotspot.label}
+              </p>
+            )}
             <p>{activeLayer.summary}</p>
             <small>{activeLayer.components}</small>
           </div>
