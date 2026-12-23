@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
   const outDir = resolve(import.meta.dirname, 'dist', audience ? 'audience' : 'presenter');
   const source = resolve(import.meta.dirname, 'public');
   const localEvidence = resolve(import.meta.dirname, 'private/pptx-audit/original-media');
-  const assetDirs = audience ? ['branding', 'fonts', 'models'] : ['branding', 'fonts', 'images', 'data', 'demos'];
+  const assetDirs = audience ? ['branding', 'fonts', 'models'] : ['branding', 'fonts', 'models', 'images', 'data', 'demos'];
 
   return {
     root,

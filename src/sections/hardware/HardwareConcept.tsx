@@ -21,7 +21,7 @@ function shouldUseWebGL(): boolean {
   }
 }
 
-export function HardwareConcept({ audience, step }: { audience: boolean; step: number }) {
+export function HardwareConcept({ audience, preview, step }: { audience: boolean; preview: boolean; step: number }) {
   const [selection, setSelection] = useState<number | null>(null);
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
   const [exploded, setExploded] = useState(true);
@@ -32,12 +32,12 @@ export function HardwareConcept({ audience, step }: { audience: boolean; step: n
   const clipping = useId();
 
   useEffect(() => {
-    if (!audience || checked.current) return;
+    if (preview || checked.current) return;
     checked.current = true;
     const ok = shouldUseWebGL();
     setWebgl(ok);
     if (!ok) setFallbackReason('WebGL unavailable or constrained device detected');
-  }, [audience]);
+  }, [preview]);
 
   // Follow presentation step changes when the user hasn't manually overridden the layer.
   useEffect(() => {
@@ -76,9 +76,10 @@ export function HardwareConcept({ audience, step }: { audience: boolean; step: n
     setWebgl(false);
   }, []);
 
-  if (audience) {
+  if (audience || (!preview && webgl !== false)) {
     return (
-      <div className="exhibit-split enclosure-exhibit">
+      // Mouse clicks must not take focus on the projector, or the arrow keys stop changing slides.
+      <div className="exhibit-split enclosure-exhibit" onMouseDown={audience ? undefined : (event) => event.preventDefault()}>
         <figure className="enclosure-plate">
           {webgl === null ? (
             <div className="enclosure-loading-placeholder" role="status">
