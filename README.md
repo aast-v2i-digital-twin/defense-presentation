@@ -5,7 +5,7 @@ Cinematic, interactive, web-native AASTMT CCIT graduation defense presentation f
 ## Four Environments at a Glance
 
 1. **Individual developer preview:** `npm ci` → `npm run dev` (or `npm run dev:audience` for audience mode).
-2. **Protected online team rehearsal:** Automated Vercel deployment from `design/cinematic-visual-system` via `.github/workflows/ci.yml` (authentication-protected; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+2. **Online team rehearsal:** Automated GitHub Pages deployment from `design/cinematic-visual-system` via `.github/workflows/ci.yml` (strict asset allowlist via `scripts/stage-rehearsal.mjs`; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 3. **Offline defense presentation:** `npm run build:presenter` → `npm run serve -- presenter 4173` → open `http://127.0.0.1:4173/#presenter/cover` and click **Open projector window** (press **F** for fullscreen).
 4. **Public audience website:** Separate isolated build (`npm run build:audience`), manually published from `main` via `.github/workflows/audience-pages.yml` after content approval.
 
