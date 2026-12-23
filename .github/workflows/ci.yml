@@ -1,0 +1,36 @@
+name: Validate defense
+on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: validate-defense-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run verify:build
+      - name: Deploy the protected rehearsal build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/design/cinematic-visual-system'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          if [[ -z "$VERCEL_TOKEN" ]]; then
+            echo "::notice::Rehearsal deployment needs the VERCEL_TOKEN GitHub Actions secret."
+            exit 0
+          fi
+          staging="$(mktemp -d)"
+          node scripts/stage-rehearsal.mjs "$staging"
+          npx --yes vercel@69.6.1 deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN" --cwd "$staging"

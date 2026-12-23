@@ -1,0 +1,15 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+private/
+*.pptx
+.agents/skills/
+.claude/skills/
+.gemini/skills/
+.copilot/skills/
+*.private.json
+.env
+.env.*
+public/demos/*
+!public/demos/.gitkeep

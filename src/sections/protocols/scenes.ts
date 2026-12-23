@@ -1,0 +1,8 @@
+import type { Scene } from '../../engine/SceneContract';
+
+const scope = { section: 'protocols', owner: 'Mark' };
+export const protocolScenes: Scene[] = [
+  { ...scope, steps: [], assets: [], id: "protocols-start", title: "Communication Protocols", seconds: 15, visual: "transition", sources: ["Canva 14"], evidence: "concept", content: ["Vehicle enrollment, message verification and trusted backend updates."] },
+  { ...scope, steps: [], assets: [], id: "credential-verification", title: "What the receiver checks", seconds: 95, visual: "protocol", sources: ["Canva 15"], evidence: "illustrative", content: ["The trusted authority checks eligibility and key ownership, then issues a credential linking a pseudonym to a public key. The vehicle signs with its private key.","Receivers check credentials, signatures and freshness. TLS protects the RSU-to-backend connection. A valid signature cannot establish a crash."] },
+  { ...scope, steps: ["Enroll approved vehicles","Send routine observations","Warn and aggregate reports","Update the digital twin"], assets: [], id: "operating-phases", title: "Five operating phases", seconds: 130, visual: "phases", sources: ["Canva 16–18"], evidence: "concept", content: ["Prepare vehicles, roadside units, backend and AI model.","Enroll approved vehicles through the trusted authority.","Send routine signed observations.","A possible event starts camera checking. A positive camera check warns nearby drivers immediately. The RSU aggregates suitable neighboring reports and decides.","The RSU forwards its decision with supporting reports. The backend verifies, reconstructs twin state and updates incident records."] },
+];

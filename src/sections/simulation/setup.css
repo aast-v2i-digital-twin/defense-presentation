@@ -1,0 +1,14 @@
+.scene--simulation-map .scene-detail { flex: 1 1 auto; min-height: 0; }
+.sim-setup { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 0.9em; flex: 1 1 auto; min-height: 0; height: 100%; }
+.sim-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5em; align-content: center; }
+.sim-cards li { display: grid; gap: 0.2em; padding: 0.55em 0.8em; background: rgba(11, 23, 48, 0.85); border: 1px solid var(--line); border-left: 3px solid var(--line); }
+.sim-cards li.is-active { border-left-color: var(--gold); box-shadow: 0 0 24px rgba(212, 175, 90, 0.16); }
+.sim-cards strong { color: var(--gold-2); font-size: 0.9em; }
+.sim-cards span { color: var(--cream); font-size: 0.76em; line-height: 1.3; }
+.sim-chips { display: flex; flex-wrap: wrap; gap: 0.35em; }
+.sim-chips span { padding: 0.15em 0.5em; border: 1px solid rgba(92, 225, 255, 0.35); color: var(--cyan); font-size: 0.68em; }
+.sim-chips span.is-ours { border-color: var(--gold); color: var(--gold-2); }
+@media (max-width: 760px) { .sim-setup { grid-template-columns: minmax(0, 1fr); } .sim-setup .v1-stage { min-height: 15em; } }
+.scene[data-scene='simulation-demo'] .scene-detail { flex: 1 1 auto; min-height: 0; align-items: center; justify-content: center; }
+.scene[data-scene='simulation-demo'] .video-panel { justify-items: center; }
+.scene[data-scene='simulation-demo'] .video-panel video { max-height: calc(var(--s) * 34); border: 1px solid rgba(92, 225, 255, 0.3); }
