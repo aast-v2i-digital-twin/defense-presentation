@@ -13,6 +13,12 @@ test('registry validates IDs, completeness and all approved allocations', () => 
   assert.deepEqual(scenes.filter((scene) => scene.section === 'evaluation' && scene.owner === 'Omar').map((scene) => scene.seconds), [55, 55, 10]);
 });
 
+test('Mahmoud scenes keep one step per highlighted group', () => {
+  const byId = (id: string) => scenes.find((scene) => scene.id === id)!;
+  assert.equal(byId('hardware-link').steps.length, 3);
+  assert.equal(byId('future-work').content.length, (byId('future-work').steps.length + 1) * 2);
+});
+
 test('duplicate, incomplete, missing and mistimed scenes fail validation', () => {
   const invalid = { ...scenes[0], title: '', assets: [{ path: 'images/absent.png', status: 'required' as const }] };
   const errors = validateRegistry([...scenes, invalid], sections, () => false);

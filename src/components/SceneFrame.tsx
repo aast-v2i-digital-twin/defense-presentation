@@ -12,10 +12,14 @@ import { ForecastComparison, IMUComparison } from './ComparisonChart';
 import { ForecastDiagram } from '../sections/dashboard-triggering/ForecastDiagram';
 import { DigitalTwinFilm } from '../sections/dashboard-triggering/DigitalTwinFilm';
 import { HardwareConcept } from '../sections/hardware/HardwareConcept';
+import { SensorToBackend } from '../sections/hardware/SensorToBackend';
+import { Conclusion } from '../sections/future-work/Conclusion';
+import { FutureDirections, Limitations } from '../sections/future-work/FutureWork';
 import { CoverArtwork } from '../sections/introduction/CoverArtwork';
 import { Architecture } from '../sections/introduction/Architecture';
 import { AuthenticationExhibit } from '../sections/simulation/AuthenticationExhibit';
 import { NetworkFigures } from '../sections/evaluation-network/NetworkFigures';
+import { DatasetScene } from '../sections/simulation/DatasetScene';
 import { SimulationSetup } from '../sections/simulation/SimulationSetup';
 import { CameraModel } from '../sections/camera/CameraModel';
 import { VoteExhibit } from '../sections/consensus/VoteExhibit';
@@ -48,7 +52,7 @@ export function SceneFrame({ scene, step, audience = false, preview = false }: {
         </div>
         <div className="scene-detail">
           <SceneVisual scene={scene} step={step} audience={audience} preview={preview} />
-          {!['video', 'phases', 'directions', 'authentication', 'simulation-map', 'network-results', 'forecast', 'signal', 'votes', 'protocol'].includes(scene.visual) &&
+          {!['video', 'phases', 'directions', 'authentication', 'simulation-map', 'network-results', 'forecast', 'signal', 'votes', 'protocol', 'hardware-link', 'limitations'].includes(scene.visual) &&
             !(scene.visual === 'architecture' && scene.section === 'dashboard') && <div className="scene-copy">
             {scene.content.map((line) => <p key={line}>{line}</p>)}
           </div>}
@@ -71,7 +75,7 @@ function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: n
     case 'forecast-results': return <ForecastComparison />;
     case 'imu-results': return <IMUComparison />;
     case 'video': return <LocalVideo path={scene.assets[0].path} audience={audience} preview={preview} />;
-    case 'hardware': return <HardwareConcept step={step} audience={audience} />;
+    case 'hardware': return <HardwareConcept step={step} audience={audience} preview={preview} />;
     case 'architecture': return scene.section === 'dashboard'
       ? <DigitalTwinFilm step={step} audience={audience} preview={preview} />
       : <Architecture step={step} dashboard={false} />;
@@ -81,15 +85,16 @@ function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: n
     case 'protocol': return <ProtocolExhibit audience={audience} preview={preview} />;
     case 'camera-model': return <CameraModel step={step} />;
     case 'camera-metrics': return <ResearchMetrics />;
-    case 'conclusion': return <ResearchMetrics closing />;
+    case 'conclusion': return <Conclusion />;
     case 'camera-clips': return <figure className="source-still">
       <RehearsalImage file="camera-clips.png" alt="Original camera experiment score traces for three road clips" audience={audience}
         fallback={<p>Clip maxima · 0.55, 0.44, 0.15</p>} />
     </figure>;
-    case 'simulation-map': return <SimulationSetup step={step} audience={audience} preview={preview} />;
+    case 'simulation-map': return scene.id === 'simulation-dataset' ? <DatasetScene preview={preview} /> : <SimulationSetup step={step} audience={audience} preview={preview} />;
     case 'phases': return <OperatingPhasesFilm step={step} audience={audience} preview={preview} />;
-    case 'directions': return <ol className="phase-lines future-directions">{scene.content.map((line, i) =>
-      <li key={line} aria-current={Math.floor(i / 2) === step ? 'step' : undefined}>{line}</li>)}</ol>;
+    case 'directions': return <FutureDirections lines={scene.content} step={step} />;
+    case 'limitations': return <Limitations />;
+    case 'hardware-link': return <SensorToBackend step={step} />;
     default: return null;
   }
 }

@@ -27,19 +27,19 @@ npm run test:browser
 
 ---
 
-## 2. Protected Online Team Rehearsal (Vercel + GitHub Actions)
+## 2. Online Team Rehearsal (GitHub Pages + GitHub Actions)
 
-The repository includes an automated, authentication-protected Vercel rehearsal workflow in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+The repository includes an automated GitHub Pages rehearsal workflow in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
-- **Trigger:** Pushes to `design/cinematic-visual-system` run `typecheck`, `lint`, `test`, `build`, and `verify:build`, then stage and deploy `dist/presenter` via `scripts/stage-rehearsal.mjs` and `vercel@69.6.1 deploy --prebuilt --prod`.
-- **Required GitHub Actions configuration:**
-  - Secret: `VERCEL_TOKEN`
-  - Repository variables: `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`
+- **Trigger:** Pushes to `design/cinematic-visual-system` run `typecheck`, `lint`, `test`, `build`, and `verify:build`, then stage `dist/presenter` via `scripts/stage-rehearsal.mjs` and deploy it to the `github-pages` environment.
+- **Required GitHub repository configuration:**
+  - **Settings → Pages → Build and deployment → Source:** `GitHub Actions`
+  - **Settings → Environments → `github-pages` → Deployment branches and tags:** Allow `design/cinematic-visual-system` (in addition to `main` for the audience workflow)
 - **Access & Privacy Rules:**
   - Never commit tokens, `.env` files, or secrets.
-  - Keep Vercel Deployment Protection / all-URL authentication enabled on the rehearsal project.
-  - The integrator shares protected rehearsal URLs or temporary Vercel share links with team members.
-  - Hosted online rehearsals include the presenter interface, code, local fonts, approved road illustration, and exact logos — **never** unapproved private recordings or private speaker notes. Scenes requiring local recordings show clean rehearsal placeholders when hosted online.
+  - GitHub Pages sites on standard repositories are publicly accessible (private GitHub Pages requires GitHub Enterprise).
+  - Hosted online rehearsals use `scripts/stage-rehearsal.mjs`'s strict allowlist and include only the presenter interface, code, local fonts, approved road illustration, and exact logos — **never** unapproved private recordings or private speaker notes. Scenes requiring local recordings show clean rehearsal placeholders when hosted online.
+  - This workflow shares the repository's `github-pages` environment with [`.github/workflows/audience-pages.yml`](../.github/workflows/audience-pages.yml); manually publishing the approved audience build from `main` will replace the hosted Pages site.
 
 ---
 

@@ -20,17 +20,36 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run verify:build
-      - name: Deploy the protected rehearsal build
-        if: github.event_name == 'push' && github.ref == 'refs/heads/design/cinematic-visual-system'
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+  deploy-rehearsal:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/design/cinematic-visual-system'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages-rehearsal
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:presenter
+      - name: Stage the rehearsal build
         run: |
-          if [[ -z "$VERCEL_TOKEN" ]]; then
-            echo "::notice::Rehearsal deployment needs the VERCEL_TOKEN GitHub Actions secret."
-            exit 0
-          fi
-          staging="$(mktemp -d)"
-          node scripts/stage-rehearsal.mjs "$staging"
-          npx --yes vercel@69.6.1 deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN" --cwd "$staging"
+          rm -rf "${{ runner.temp }}/rehearsal-pages"
+          mkdir -p "${{ runner.temp }}/rehearsal-pages"
+          node scripts/stage-rehearsal.mjs "${{ runner.temp }}/rehearsal-pages"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/rehearsal-pages
+      - uses: actions/deploy-pages@v4
+        id: deploy

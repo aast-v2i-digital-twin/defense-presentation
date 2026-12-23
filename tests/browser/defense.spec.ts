@@ -105,6 +105,16 @@ test('V1 demo video plays from the simulation demo scene', async ({ page, reques
   await expect.poll(() => page.locator('video').evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
 });
 
+test('projector shows the 3D enclosure and arrow keys still work after a click', async ({ page }) => {
+  await page.goto(defense + '#projector/vehicle-unit/0');
+  await expect(page.locator('.enclosure-canvas')).toBeVisible();
+  await expect(page.getByText('Loading offline 3D enclosure model')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show assembled stack' }).click();
+  await expect(page.getByRole('button', { name: 'Show exploded layers' })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL(/vehicle-unit\/1$/);
+});
+
 test('navigation, fullscreen, timers, blackout and private notes synchronize appropriately', async ({ page, context }) => {
   const external: string[] = [];
   await context.route('**/*', (route) => {

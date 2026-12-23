@@ -2,7 +2,7 @@ export type Evidence = 'concept' | 'illustrative' | 'measured' | 'pending';
 export type Visual = 'cover' | 'transition' | 'road' | 'flow' | 'architecture' | 'forecast' | 'signal'
   | 'forecast-results' | 'imu-results' | 'video' | 'hardware' | 'text' | 'votes' | 'protocol' | 'phases'
   | 'simulation-map' | 'authentication' | 'network-results' | 'camera-model' | 'camera-metrics'
-  | 'camera-clips' | 'directions' | 'conclusion';
+  | 'camera-clips' | 'directions' | 'conclusion' | 'hardware-link' | 'limitations';
 
 export interface Scene {
   id: string;
