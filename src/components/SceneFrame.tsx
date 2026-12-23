@@ -16,6 +16,7 @@ import { CoverArtwork } from '../sections/introduction/CoverArtwork';
 import { Architecture } from '../sections/introduction/Architecture';
 import { AuthenticationExhibit } from '../sections/simulation/AuthenticationExhibit';
 import { NetworkFigures } from '../sections/evaluation-network/NetworkFigures';
+import { DatasetScene } from '../sections/simulation/DatasetScene';
 import { SimulationSetup } from '../sections/simulation/SimulationSetup';
 import { CameraModel } from '../sections/camera/CameraModel';
 import { VoteExhibit } from '../sections/consensus/VoteExhibit';
@@ -86,7 +87,7 @@ function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: n
       <RehearsalImage file="camera-clips.png" alt="Original camera experiment score traces for three road clips" audience={audience}
         fallback={<p>Clip maxima · 0.55, 0.44, 0.15</p>} />
     </figure>;
-    case 'simulation-map': return <SimulationSetup step={step} audience={audience} preview={preview} />;
+    case 'simulation-map': return scene.id === 'simulation-dataset' ? <DatasetScene preview={preview} /> : <SimulationSetup step={step} audience={audience} preview={preview} />;
     case 'phases': return <OperatingPhasesFilm step={step} audience={audience} preview={preview} />;
     case 'directions': return <ol className="phase-lines future-directions">{scene.content.map((line, i) =>
       <li key={line} aria-current={Math.floor(i / 2) === step ? 'step' : undefined}>{line}</li>)}</ol>;
