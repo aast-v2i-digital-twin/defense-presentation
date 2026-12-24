@@ -26,7 +26,7 @@ import * as _THREE from '../vendor/three/three.module.js';
 
 const THREE: any = _THREE as any;
 
-export type PipelineStageId = 'vehicles' | 'router' | 'backend' | 'dashboard';
+export type PipelineStageId = 'vehicles' | 'router' | 'backend' | 'digital-twin' | 'dashboard';
 
 export interface PipelineStageDef {
   id: PipelineStageId;
@@ -60,7 +60,7 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
     spec: '2 edge units · Vehicle 1 (Pi 4B) & Vehicle 2 (Pi 3B) · concept',
     accent: 0x5ce1ff,
     baseColor: 0x1e3857,
-    position: [-3.35, 0, 0.35],
+    position: [-4.15, 0, 0.35],
   },
   {
     id: 'router',
@@ -78,7 +78,7 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
     spec: 'Reused router · roadside Wi-Fi & IEEE 802.11s local bridge',
     accent: 0xd4af5a,
     baseColor: 0x223e60,
-    position: [-1.05, 0, -0.55],
+    position: [-1.85, 0, -0.55],
   },
   {
     id: 'backend',
@@ -96,7 +96,25 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
     spec: 'TLS encrypted uplink · verified report ingestion & incident records',
     accent: 0xf3d98b,
     baseColor: 0x1b3452,
-    position: [1.35, 0, -0.25],
+    position: [0.35, 0, -0.25],
+  },
+  {
+    id: 'digital-twin',
+    name: 'Digital twin',
+    shortName: 'Digital Twin',
+    subtitle: 'Live virtual road & vehicle state',
+    summary:
+      'Maintains a synchronized virtual mirror of both vehicles, road position, and incident state reconstructed from verified backend records.',
+    whatHappens:
+      'Updates virtual vehicle poses, speeds, and alert markers as verified telemetry arrives from the backend.',
+    protocolLink:
+      'Internal backend state-sync stream driving the live 3D twin representation.',
+    whyItMatters:
+      'Lets operators inspect crashes, near-misses, and nearby vehicle context without needing raw video streams.',
+    spec: 'Synchronized virtual roadway & vehicle mirror · concept',
+    accent: 0x5ce1ff,
+    baseColor: 0x1e4268,
+    position: [2.35, 0, 0.1],
   },
   {
     id: 'dashboard',
@@ -108,13 +126,13 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
     whatHappens:
       'Streams fresh incident status, location coordinates, and vehicle telemetry updates into the monitoring interface.',
     protocolLink:
-      'Backend-to-dashboard update feed driven by validated incident records (concept stage).',
+      'Digital twin and backend records feed the proposed operator dashboard (concept stage).',
     whyItMatters:
       'Turns raw sensor triggers and verified alerts into an immediate, actionable operational picture for roadside monitoring.',
     spec: 'Proposed operator dashboard · real-time incident records',
     accent: 0x5ce1ff,
     baseColor: 0x254569,
-    position: [3.65, 0, 0.2],
+    position: [4.35, 0, 0.2],
   },
 ];
 
@@ -211,6 +229,7 @@ function buildRoadSegment() {
     road.add(dash);
   }
 
+  road.position.x = -0.8;
   return road;
 }
 
@@ -731,6 +750,120 @@ function buildDashboardDisplay(baseColor: number) {
   return { group: g, bars, alertRing };
 }
 
+function buildDigitalTwin(baseColor: number) {
+  const g = new THREE.Group();
+
+  const plinthMat = createSilhouetteMat(baseColor, 0.42, 0.45);
+  const darkTrimMat = createSilhouetteMat(0x0f2138, 0.52, 0.35);
+
+  // Circular holographic emitter plinth
+  const baseGeo = new THREE.CylinderGeometry(0.68, 0.78, 0.14, 32);
+  const { mesh: base } = addWithEdges(g, baseGeo, plinthMat, 0x5ce1ff, 0.62, 'primary');
+  base.position.y = 0.07;
+
+  // Inner projector collar
+  const collarGeo = new THREE.CylinderGeometry(0.5, 0.56, 0.08, 32);
+  const { mesh: collar } = addWithEdges(g, collarGeo, darkTrimMat, 0x5ce1ff, 0.46, 'detail');
+  collar.position.y = 0.17;
+
+  // Glowing emitter disc
+  const lensGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.015, 32);
+  const lensMat = new THREE.MeshBasicMaterial({
+    color: 0x5ce1ff,
+    transparent: true,
+    opacity: 0.28,
+  });
+  const lens = new THREE.Mesh(lensGeo, lensMat);
+  lens.position.y = 0.215;
+  g.add(lens);
+
+  // Translucent projection cone
+  const beamGeo = new THREE.CylinderGeometry(0.62, 0.38, 0.62, 32, 1, true);
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0x5ce1ff,
+    transparent: true,
+    opacity: 0.08,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const beam = new THREE.Mesh(beamGeo, beamMat);
+  beam.position.y = 0.53;
+  g.add(beam);
+
+  // Rotating outer orbital ring
+  const scanRingGeo = new THREE.TorusGeometry(0.68, 0.014, 8, 56);
+  const scanRingMat = new THREE.MeshBasicMaterial({
+    color: 0xf3d98b,
+    transparent: true,
+    opacity: 0.72,
+  });
+  const scanRing = new THREE.Mesh(scanRingGeo, scanRingMat);
+  scanRing.rotation.x = Math.PI / 2 - 0.28;
+  scanRing.rotation.y = 0.2;
+  scanRing.position.y = 0.94;
+  g.add(scanRing);
+
+  // Floating 3D Digital Twin holographic sphere
+  const holoGroup = new THREE.Group();
+  holoGroup.position.y = 0.94;
+
+  // Translucent dark-blue inner core sphere
+  const coreGeo = new THREE.SphereGeometry(0.47, 24, 18);
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: 0x10365e,
+    emissive: 0x0b4c78,
+    emissiveIntensity: 0.45,
+    roughness: 0.25,
+    metalness: 0.45,
+    transparent: true,
+    opacity: 0.36,
+    depthWrite: false,
+  });
+  holoGroup.add(new THREE.Mesh(coreGeo, coreMat));
+
+  // Crisp geodesic wireframe globe shell
+  const globeWireGeo = new THREE.WireframeGeometry(new THREE.SphereGeometry(0.55, 18, 12));
+  const globeWireMat = new THREE.LineBasicMaterial({
+    color: 0x5ce1ff,
+    transparent: true,
+    opacity: 0.72,
+  });
+  const globeWire = new THREE.LineSegments(globeWireGeo, globeWireMat);
+  globeWire.userData.edgeTag = 'primary';
+  holoGroup.add(globeWire);
+
+  // Tilted inner meridian ring for depth
+  const meridianGeo = new THREE.TorusGeometry(0.6, 0.01, 8, 48);
+  const meridianMat = new THREE.MeshBasicMaterial({
+    color: 0x5ce1ff,
+    transparent: true,
+    opacity: 0.52,
+  });
+  const meridian = new THREE.Mesh(meridianGeo, meridianMat);
+  meridian.rotation.y = Math.PI / 3;
+  meridian.rotation.x = 0.55;
+  holoGroup.add(meridian);
+
+  // Glowing twin vehicle/node markers on the sphere surface
+  const nodePositions: Array<[number, number, number, number]> = [
+    [0.54, 0.14, 0.16, 0xf3d98b],
+    [-0.42, 0.28, 0.24, 0x5ce1ff],
+    [0.12, -0.34, 0.44, 0xf3d98b],
+    [-0.18, 0.1, -0.52, 0x5ce1ff],
+  ];
+  const nodeGeo = new THREE.SphereGeometry(0.048, 12, 12);
+  nodePositions.forEach(([x, y, z, color]) => {
+    const nMat = new THREE.MeshBasicMaterial({ color });
+    const node = new THREE.Mesh(nodeGeo, nMat);
+    node.position.set(x, y, z);
+    holoGroup.add(node);
+  });
+
+  g.add(holoGroup);
+
+  return { group: g, holoGroup, scanRing };
+}
+
 export function ThreeEndToEndFlow({
   activeId,
   overview,
@@ -756,8 +889,8 @@ export function ThreeEndToEndFlow({
     orbitPhi: 0.34,
     targetTheta: -0.06,
     targetPhi: 0.34,
-    radius: 8.8,
-    targetRadius: 8.8,
+    radius: 10.2,
+    targetRadius: 10.2,
     targetLook: new THREE.Vector3(0.05, 0.62, -0.05),
     currentLook: new THREE.Vector3(0.05, 0.62, -0.05),
     dragging: false,
@@ -773,11 +906,18 @@ export function ThreeEndToEndFlow({
 
     if (overview) {
       stateRef.current.targetLook.set(0.05, 0.62, -0.05);
-      stateRef.current.targetRadius = 8.8;
+      stateRef.current.targetRadius = 10.2;
       stateRef.current.targetPhi = 0.34;
     } else {
       const found = PIPELINE_STAGES.find((s) => s.id === activeId) ?? PIPELINE_STAGES[0];
-      const lookY = found.id === 'router' ? 1.05 : found.id === 'backend' ? 0.9 : 0.65;
+      const lookY =
+        found.id === 'router'
+          ? 1.05
+          : found.id === 'backend'
+            ? 0.9
+            : found.id === 'digital-twin'
+              ? 0.78
+              : 0.65;
       stateRef.current.targetLook.set(found.position[0], lookY, found.position[2]);
       stateRef.current.targetRadius = found.id === 'router' ? 4.8 : 4.5;
       stateRef.current.targetPhi = 0.3;
@@ -787,13 +927,13 @@ export function ThreeEndToEndFlow({
   const resetView = useCallback(() => {
     stateRef.current.targetTheta = -0.06;
     stateRef.current.targetPhi = overview ? 0.34 : 0.3;
-    stateRef.current.targetRadius = overview ? 8.8 : 4.6;
+    stateRef.current.targetRadius = overview ? 10.2 : 4.6;
   }, [overview]);
 
   const zoom = useCallback((delta: number) => {
     stateRef.current.targetRadius = Math.max(
       3.4,
-      Math.min(12.5, stateRef.current.targetRadius + delta),
+      Math.min(14.5, stateRef.current.targetRadius + delta),
     );
   }, []);
 
@@ -831,7 +971,7 @@ export function ThreeEndToEndFlow({
 
     // Subtle floor grid ring
     const floorRing = new THREE.Mesh(
-      new THREE.RingGeometry(4.85, 4.94, 96),
+      new THREE.RingGeometry(5.65, 5.74, 96),
       new THREE.MeshBasicMaterial({
         color: 0x5ce1ff,
         side: THREE.DoubleSide,
@@ -843,7 +983,7 @@ export function ThreeEndToEndFlow({
     floorRing.position.y = -0.01;
     scene.add(floorRing);
 
-    const grid = new THREE.GridHelper(12, 24, 0x264b73, 0x132844);
+    const grid = new THREE.GridHelper(14, 28, 0x264b73, 0x132844);
     grid.position.y = -0.02;
     (grid.material as any).transparent = true;
     (grid.material as any).opacity = 0.25;
@@ -852,16 +992,18 @@ export function ThreeEndToEndFlow({
     // Shared road segment beneath the DVUs and beside the RSU
     scene.add(buildRoadSegment());
 
-    // Build all 4 pipeline stages
+    // Build all 5 pipeline stages
     const vehiclesBuilt = buildVehiclePair(PIPELINE_STAGES[0].baseColor);
     const routerBuilt = buildRoadsideUnit(PIPELINE_STAGES[1].baseColor);
     const backendBuilt = buildBackendServer(PIPELINE_STAGES[2].baseColor);
-    const dashboardBuilt = buildDashboardDisplay(PIPELINE_STAGES[3].baseColor);
+    const digitalTwinBuilt = buildDigitalTwin(PIPELINE_STAGES[3].baseColor);
+    const dashboardBuilt = buildDashboardDisplay(PIPELINE_STAGES[4].baseColor);
 
     const stageGroups: Record<PipelineStageId, any> = {
       vehicles: vehiclesBuilt.group,
       router: routerBuilt.group,
       backend: backendBuilt.group,
+      'digital-twin': digitalTwinBuilt.group,
       dashboard: dashboardBuilt.group,
     };
 
@@ -923,13 +1065,15 @@ export function ThreeEndToEndFlow({
     };
 
     // Lead car DVU pod -> RSU mast antennas (IEEE 802.11s)
-    makeLink('vehicles', 'router', [-2.68, 0.74, 0.01], [-1.95, 1.78, -0.25], [-1.05, 1.92, -0.53], 2, 0.34, 0x5ce1ff);
+    makeLink('vehicles', 'router', [-3.48, 0.74, 0.01], [-2.75, 1.78, -0.25], [-1.85, 1.92, -0.53], 2, 0.34, 0x5ce1ff);
     // Trailing car DVU pod -> RSU mast antennas (IEEE 802.11s)
-    makeLink('vehicles', 'router', [-3.75, 0.74, 0.71], [-2.55, 2.02, 0.18], [-1.28, 1.88, -0.53], 2, 0.28, 0x5ce1ff);
+    makeLink('vehicles', 'router', [-4.55, 0.74, 0.71], [-3.35, 2.02, 0.18], [-2.08, 1.88, -0.53], 2, 0.28, 0x5ce1ff);
     // RSU cabinet -> Server rack top patch panel (TLS encrypted uplink)
-    makeLink('router', 'backend', [-0.78, 1.08, -0.88], [0.15, 1.98, -0.68], [0.9, 1.56, -0.25], 3, 0.32, 0xf3d98b);
-    // Server rack -> Dashboard display
-    makeLink('backend', 'dashboard', [1.88, 1.18, -0.15], [2.42, 1.62, 0.06], [2.82, 1.08, 0.18], 2, 0.36, 0x5ce1ff);
+    makeLink('router', 'backend', [-1.58, 1.08, -0.88], [-0.82, 1.98, -0.68], [-0.1, 1.56, -0.25], 3, 0.32, 0xf3d98b);
+    // Server rack -> Digital twin sphere (state sync)
+    makeLink('backend', 'digital-twin', [0.88, 1.18, -0.1], [1.34, 1.56, 0.02], [1.77, 0.94, 0.1], 2, 0.35, 0xf3d98b);
+    // Digital twin sphere -> Dashboard display (operator view)
+    makeLink('digital-twin', 'dashboard', [2.93, 0.94, 0.1], [3.24, 1.48, 0.14], [3.52, 1.08, 0.18], 2, 0.36, 0x5ce1ff);
 
     const resize = () => {
       const w = container.clientWidth || 640;
@@ -1054,6 +1198,16 @@ export function ThreeEndToEndFlow({
         b.material.color.setHex(s.activeId === 'vehicles' ? 0xf3d98b : 0x5ce1ff);
         b.material.emissive.setHex(s.activeId === 'vehicles' ? 0xf3d98b : 0x5ce1ff);
       });
+
+      // Animate digital twin 3D sphere bobbing & dual-axis orbital rotation
+      digitalTwinBuilt.holoGroup.position.y = 0.94 + Math.sin(elapsedFlow * 2.2) * 0.04;
+      digitalTwinBuilt.holoGroup.rotation.y = elapsedFlow * 0.36;
+      digitalTwinBuilt.holoGroup.rotation.x = Math.sin(elapsedFlow * 0.65) * 0.14;
+      digitalTwinBuilt.scanRing.rotation.z = -elapsedFlow * 0.72;
+      digitalTwinBuilt.scanRing.material.color.setHex(
+        s.activeId === 'digital-twin' ? 0xf3d98b : 0x5ce1ff,
+      );
+      digitalTwinBuilt.scanRing.material.opacity = s.activeId === 'digital-twin' ? 0.92 : 0.58;
 
       // Animate dashboard chart bars & mini-map alert ring
       dashboardBuilt.bars.forEach((bar: any) => {

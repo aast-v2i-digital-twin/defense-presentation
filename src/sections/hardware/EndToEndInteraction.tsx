@@ -27,9 +27,9 @@ function PipelineFallbackSvg({
 }) {
   return (
     <svg
-      viewBox="0 0 540 240"
+      viewBox="0 0 600 240"
       role="img"
-      aria-label="End-to-end pipeline from two vehicle edge nodes through roadside router and TLS backend to proposed dashboard"
+      aria-label="End-to-end pipeline from two vehicle edge nodes through roadside router, TLS backend, and digital twin to proposed dashboard"
     >
       <defs>
         <marker
@@ -45,53 +45,46 @@ function PipelineFallbackSvg({
         </marker>
       </defs>
 
-      <path
-        d="M 122 112 Q 142 78 158 112"
-        fill="none"
-        stroke="#5ce1ff"
-        strokeWidth="2"
-        strokeDasharray="4 3"
-        markerEnd="url(#e2e-arrow)"
-      />
-      <path
-        d="M 254 112 Q 274 78 290 112"
-        fill="none"
-        stroke="#f3d98b"
-        strokeWidth="2.2"
-        strokeDasharray="5 3"
-        markerEnd="url(#e2e-arrow)"
-      />
-      <path
-        d="M 386 112 Q 406 78 422 112"
-        fill="none"
-        stroke="#5ce1ff"
-        strokeWidth="2"
-        strokeDasharray="4 3"
-        markerEnd="url(#e2e-arrow)"
-      />
-
-      <text x="140" y="72" textAnchor="middle" fill="#9fb0cc" fontSize="9" fontWeight="600">
-        802.11s
-      </text>
-      <text x="272" y="72" textAnchor="middle" fill="#f3d98b" fontSize="9" fontWeight="700">
-        TLS
-      </text>
-      <text x="404" y="72" textAnchor="middle" fill="#9fb0cc" fontSize="9" fontWeight="600">
-        Update
-      </text>
+      {[
+        { x1: 112, cx: 122, x2: 132, label: '802.11s', color: '#9fb0cc' },
+        { x1: 228, cx: 238, x2: 248, label: 'TLS', color: '#f3d98b' },
+        { x1: 344, cx: 354, x2: 364, label: 'Sync', color: '#5ce1ff' },
+        { x1: 460, cx: 470, x2: 480, label: 'View', color: '#9fb0cc' },
+      ].map((arc) => (
+        <g key={arc.label}>
+          <path
+            d={`M ${arc.x1} 116 Q ${arc.cx} 82 ${arc.x2} 116`}
+            fill="none"
+            stroke={arc.label === 'TLS' ? '#f3d98b' : '#5ce1ff'}
+            strokeWidth={arc.label === 'TLS' ? '2.2' : '2'}
+            strokeDasharray="4 3"
+            markerEnd="url(#e2e-arrow)"
+          />
+          <text
+            x={arc.cx}
+            y="74"
+            textAnchor="middle"
+            fill={arc.color}
+            fontSize="8.8"
+            fontWeight="700"
+          >
+            {arc.label}
+          </text>
+        </g>
+      ))}
 
       {PIPELINE_STAGES.map((stage, i) => {
-        const x = 22 + i * 132;
+        const x = 18 + i * 116;
         const selected = stage.id === activeId;
         return (
           <g
             key={stage.id}
-            transform={`translate(${x} 86)`}
+            transform={`translate(${x} 88)`}
             style={{ cursor: onSelect ? 'pointer' : 'default' }}
             onClick={() => onSelect?.(stage.id)}
           >
             <rect
-              width="100"
+              width="92"
               height="68"
               rx="8"
               fill={selected ? 'rgba(212, 175, 90, 0.88)' : 'rgba(26, 52, 88, 0.92)'}
@@ -99,21 +92,21 @@ function PipelineFallbackSvg({
               strokeWidth={selected ? '2.4' : '1.4'}
             />
             <text
-              x="50"
+              x="46"
               y="32"
               textAnchor="middle"
               fill={selected ? '#071022' : '#f6efdc'}
-              fontSize="10.5"
+              fontSize="9.8"
               fontWeight="700"
             >
               {stage.shortName}
             </text>
             <text
-              x="50"
+              x="46"
               y="50"
               textAnchor="middle"
               fill={selected ? '#0b1730' : '#9fb0cc'}
-              fontSize="8.2"
+              fontSize="8"
             >
               {selected ? 'Active stage' : `Stage ${i + 1}`}
             </text>
@@ -255,7 +248,7 @@ export function EndToEndInteraction({
             )}
           </div>
           <h2>Pipeline stages</h2>
-          <ol className="layer-select">
+          <ol className="layer-select layer-select--two-col">
             {PIPELINE_STAGES.map((stage, i) => (
               <li key={stage.id}>
                 <button
@@ -282,7 +275,7 @@ export function EndToEndInteraction({
       </figure>
       <div className="exhibit-aside">
         <h2>Pipeline stages</h2>
-        <ol className="layer-select">
+        <ol className="layer-select layer-select--two-col">
           {PIPELINE_STAGES.map((stage, i) => (
             <li key={stage.id}>
               <button

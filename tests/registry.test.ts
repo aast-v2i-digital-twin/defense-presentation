@@ -15,7 +15,7 @@ test('registry validates IDs, completeness and all approved allocations', () => 
 
 test('Mahmoud scenes keep one step per highlighted group', () => {
   const byId = (id: string) => scenes.find((scene) => scene.id === id)!;
-  assert.equal(byId('hardware-link').steps.length, 3);
+  assert.equal(byId('hardware-link').steps.length, 4);
   assert.equal(byId('future-work').content.length, (byId('future-work').steps.length + 1) * 2);
 });
 
