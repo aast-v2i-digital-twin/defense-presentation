@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { ThreeEnclosure, ENCLOSURE_HOTSPOTS, type HotspotDef } from '../components/ThreeEnclosure';
+import { ThreeHardwareComponents, HARDWARE_COMPONENTS, type ComponentId } from '../components/ThreeHardwareComponents';
 
 interface LayerItem {
   id: string;
@@ -72,6 +73,8 @@ export function HardwareExplorer() {
   const [activeId, setActiveId] = useState<string>('sensor-carrier');
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
   const [exploded, setExploded] = useState(true);
+  const [activeComponentId, setActiveComponentId] = useState<ComponentId>('raspberry-pi');
+  const [componentsOverview, setComponentsOverview] = useState(false);
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
   const checked = useRef(false);
@@ -231,6 +234,162 @@ export function HardwareExplorer() {
             <small>{activeLayer.components}</small>
           </div>
         </div>
+      </div>
+
+      <div className="hardware-components" aria-labelledby="hardware-components-3d-title">
+        <h3 id="hardware-components-3d-title">Core Hardware Components (3D)</h3>
+        <div className="hardware-grid">
+          <figure className="hardware-stage">
+            {webgl === null ? (
+              <div className="enclosure-loading-placeholder" role="status">
+                Loading offline 3D hardware components…
+              </div>
+            ) : webgl ? (
+              <ThreeHardwareComponents
+                activeId={activeComponentId}
+                overview={componentsOverview}
+                onSelect={(id) => {
+                  setActiveComponentId(id);
+                  setComponentsOverview(false);
+                }}
+                onFallback={handleFallback}
+              />
+            ) : (
+              <svg
+                viewBox="0 0 440 310"
+                role="img"
+                aria-label="Schematic overview of the six vehicle-unit hardware components"
+              >
+                {HARDWARE_COMPONENTS.map((item, i) => {
+                  const col = i % 3;
+                  const row = Math.floor(i / 3);
+                  const x = 30 + col * 132;
+                  const y = 36 + row * 124;
+                  const selected = item.id === activeComponentId;
+                  return (
+                    <g
+                      key={item.id}
+                      transform={`translate(${x} ${y})`}
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => {
+                        setActiveComponentId(item.id);
+                        setComponentsOverview(false);
+                      }}
+                    >
+                      <rect
+                        width="114"
+                        height="92"
+                        rx="8"
+                        fill={selected ? 'rgba(212, 175, 90, 0.85)' : 'rgba(26, 52, 88, 0.88)'}
+                        stroke={selected ? '#F3D98B' : '#5CE1FF'}
+                        strokeWidth={selected ? 2.4 : 1.3}
+                      />
+                      <text
+                        x="57"
+                        y="46"
+                        textAnchor="middle"
+                        fill={selected ? '#071022' : '#F6EFDC'}
+                        fontSize="11"
+                        fontWeight="700"
+                        fontFamily="var(--font-body)"
+                      >
+                        {item.shortName}
+                      </text>
+                      <text
+                        x="57"
+                        y="64"
+                        textAnchor="middle"
+                        fill={selected ? '#0b1730' : '#9fb0cc'}
+                        fontSize="9"
+                      >
+                        {selected ? 'Selected' : 'Tap to inspect'}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            )}
+
+            <div className="hotspot-chips" role="group" aria-label="3D hardware component selector">
+              {HARDWARE_COMPONENTS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="hotspot-chip"
+                  aria-pressed={item.id === activeComponentId && !componentsOverview}
+                  onClick={() => {
+                    setActiveComponentId(item.id);
+                    setComponentsOverview(false);
+                  }}
+                >
+                  {item.shortName}
+                </button>
+              ))}
+            </div>
+
+            <figcaption>
+              {webgl === true
+                ? 'Offline 3D component models (WebGL). Drag to rotate, scroll to zoom, or select a component to inspect its role in the project.'
+                : `Static schematic fallback${fallbackReason ? ` (${fallbackReason})` : ''}. Tap any component to inspect its role.`}
+            </figcaption>
+          </figure>
+
+          <div className="hardware-detail">
+            <div className="button-row">
+              <button
+                type="button"
+                aria-pressed={componentsOverview}
+                onClick={() => setComponentsOverview((prev) => !prev)}
+              >
+                {componentsOverview ? 'Focus selected component' : 'Show all components'}
+              </button>
+            </div>
+            <div className="layer-buttons" role="group" aria-label="Component importance list">
+              {HARDWARE_COMPONENTS.map((item, i) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={item.id === activeComponentId}
+                  onClick={() => {
+                    setActiveComponentId(item.id);
+                    setComponentsOverview(false);
+                  }}
+                >
+                  <strong>{`${i + 1}. ${item.name}`}</strong>
+                  <span>{item.subtitle}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {(() => {
+          const current = HARDWARE_COMPONENTS.find((c) => c.id === activeComponentId) ?? HARDWARE_COMPONENTS[0];
+          return (
+            <div className="hardware-callout hardware-callout--wide" aria-live="polite">
+              <div className="hardware-callout-head">
+                <h3>{current.name}</h3>
+                <span className="hotspot-active-note">{current.subtitle}</span>
+              </div>
+              <p>{current.importance}</p>
+              <dl className="component-breakdown component-breakdown--wide">
+                <div>
+                  <dt>What is it</dt>
+                  <dd>{current.whatIsIt}</dd>
+                </div>
+                <div>
+                  <dt>Why we use it</dt>
+                  <dd>{current.whyWeUseIt}</dd>
+                </div>
+                <div>
+                  <dt>How we use it</dt>
+                  <dd>{current.howWeUseIt}</dd>
+                </div>
+              </dl>
+              <small>{current.spec}</small>
+            </div>
+          );
+        })()}
       </div>
 
       <div className="hardware-components">

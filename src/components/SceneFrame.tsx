@@ -12,6 +12,8 @@ import { ForecastComparison, IMUComparison } from './ComparisonChart';
 import { ForecastDiagram } from '../sections/dashboard-triggering/ForecastDiagram';
 import { DigitalTwinFilm } from '../sections/dashboard-triggering/DigitalTwinFilm';
 import { HardwareConcept } from '../sections/hardware/HardwareConcept';
+import { HardwareComponentsSlide } from '../sections/hardware/HardwareComponentsSlide';
+import { EndToEndInteraction } from '../sections/hardware/EndToEndInteraction';
 import { CoverArtwork } from '../sections/introduction/CoverArtwork';
 import { Architecture } from '../sections/introduction/Architecture';
 import { AuthenticationExhibit } from '../sections/simulation/AuthenticationExhibit';
@@ -49,7 +51,8 @@ export function SceneFrame({ scene, step, audience = false, preview = false }: {
         <div className="scene-detail">
           <SceneVisual scene={scene} step={step} audience={audience} preview={preview} />
           {!['video', 'phases', 'directions', 'authentication', 'simulation-map', 'network-results', 'forecast', 'signal', 'votes', 'protocol'].includes(scene.visual) &&
-            !(scene.visual === 'architecture' && scene.section === 'dashboard') && <div className="scene-copy">
+            !(scene.visual === 'architecture' && scene.section === 'dashboard') &&
+            scene.id !== 'hardware-link' && <div className="scene-copy">
             {scene.content.map((line) => <p key={line}>{line}</p>)}
           </div>}
         </div>
@@ -65,13 +68,16 @@ export function SceneFrame({ scene, step, audience = false, preview = false }: {
 function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: number; audience: boolean; preview: boolean }) {
   switch (scene.visual) {
     case 'road': return <TechnicalDiagram step={step} />;
-    case 'flow': return <AnimatedFlow nodes={scene.diagram ?? []} step={step} />;
+    case 'flow': return scene.id === 'hardware-link'
+      ? <EndToEndInteraction step={step} audience={audience} />
+      : <AnimatedFlow nodes={scene.diagram ?? []} step={step} />;
     case 'forecast': return <ForecastDiagram step={step} audience={audience} preview={preview} />;
     case 'signal': return preview ? <div className="video-state">Interactive IMU signal</div> : <Suspense fallback={<p role="status">Loading signal plot…</p>}><SignalPlot step={step} audience={audience} preview={preview} /></Suspense>;
     case 'forecast-results': return <ForecastComparison />;
     case 'imu-results': return <IMUComparison />;
     case 'video': return <LocalVideo path={scene.assets[0].path} audience={audience} preview={preview} />;
     case 'hardware': return <HardwareConcept step={step} audience={audience} />;
+    case 'hardware-components': return <HardwareComponentsSlide step={step} audience={audience} />;
     case 'architecture': return scene.section === 'dashboard'
       ? <DigitalTwinFilm step={step} audience={audience} preview={preview} />
       : <Architecture step={step} dashboard={false} />;

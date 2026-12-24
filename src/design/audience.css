@@ -732,6 +732,91 @@
   color: var(--cyan);
 }
 
+.hardware-callout--wide {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 0.65rem;
+  padding: 1.15rem 1.35rem;
+  border-color: rgba(212, 175, 90, 0.45);
+  background: linear-gradient(135deg, rgba(15, 31, 63, 0.86), rgba(9, 20, 44, 0.92));
+}
+
+.hardware-callout-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+}
+
+.hardware-callout-head h3 {
+  margin: 0;
+}
+
+.hardware-components-layout {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.component-breakdown {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.1rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(92, 225, 255, 0.18);
+}
+
+.component-breakdown--wide {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem 1.25rem;
+  padding-top: 0.75rem;
+}
+
+.component-breakdown--wide div {
+  padding-left: 0.75rem;
+  border-left: 2px solid rgba(212, 175, 90, 0.35);
+}
+
+@media (max-width: 760px) {
+  .hardware-callout--wide {
+    padding: 0.95rem 1rem;
+  }
+
+  .component-breakdown--wide {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .component-breakdown--wide div {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+.component-breakdown div {
+  display: grid;
+  gap: 0.16rem;
+  align-content: start;
+}
+
+.component-breakdown dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+
+.component-breakdown dd {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--cream);
+}
+
 .hardware-components {
   display: grid;
   gap: 0.75rem;
