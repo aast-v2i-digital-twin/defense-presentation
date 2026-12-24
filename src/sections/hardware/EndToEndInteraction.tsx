@@ -45,7 +45,6 @@ function PipelineFallbackSvg({
         </marker>
       </defs>
 
-      {/* Connecting arcs */}
       <path
         d="M 122 112 Q 142 78 158 112"
         fill="none"
@@ -71,7 +70,6 @@ function PipelineFallbackSvg({
         markerEnd="url(#e2e-arrow)"
       />
 
-      {/* Link labels */}
       <text x="140" y="72" textAnchor="middle" fill="#9fb0cc" fontSize="9" fontWeight="600">
         802.11s
       </text>
@@ -128,9 +126,11 @@ function PipelineFallbackSvg({
 
 export function EndToEndInteraction({
   audience,
+  preview = false,
   step = 0,
 }: {
   audience: boolean;
+  preview?: boolean;
   step?: number;
 }) {
   const [selection, setSelection] = useState<number | null>(null);
@@ -141,12 +141,12 @@ export function EndToEndInteraction({
   const checked = useRef(false);
 
   useEffect(() => {
-    if (!audience || checked.current) return;
+    if (preview || checked.current) return;
     checked.current = true;
     const ok = shouldUseWebGL();
     setWebgl(ok);
     if (!ok) setFallbackReason('WebGL unavailable or constrained device detected');
-  }, [audience]);
+  }, [preview]);
 
   useEffect(() => {
     setSelection(null);
@@ -168,122 +168,92 @@ export function EndToEndInteraction({
     setWebgl(false);
   }, []);
 
-  const explanationCard = (
-    <div className="hardware-callout hardware-callout--wide" aria-live="polite">
-      <div className="hardware-callout-head">
-        <h3>{active.name}</h3>
-        <span className="hotspot-active-note">{active.subtitle}</span>
-      </div>
-      <p>{active.summary}</p>
-      <dl className="component-breakdown component-breakdown--wide">
+  const asideDetails = (
+    <>
+      <p className="hotspot-active-note">
+        <strong>{active.name}</strong> — {active.subtitle}
+      </p>
+      <dl className="aside-breakdown" aria-live="polite">
         <div>
-          <dt>What happens</dt>
+          <dt>What</dt>
           <dd>{active.whatHappens}</dd>
         </div>
         <div>
-          <dt>Protocol / link</dt>
+          <dt>Link</dt>
           <dd>{active.protocolLink}</dd>
         </div>
         <div>
-          <dt>Why it matters</dt>
+          <dt>Why</dt>
           <dd>{active.whyItMatters}</dd>
         </div>
       </dl>
-      <small>{active.spec}</small>
-    </div>
+    </>
   );
 
-  if (audience) {
+  if (audience || (!preview && webgl !== false)) {
     return (
-      <div className="hardware-components-layout">
-        <div className="exhibit-split enclosure-exhibit">
-          <figure className="enclosure-plate">
-            {webgl === null ? (
-              <div className="enclosure-loading-placeholder" role="status">
-                Loading offline 3D end-to-end pipeline…
-              </div>
-            ) : webgl ? (
-              <ThreeEndToEndFlow
-                activeId={active.id}
-                overview={overview}
-                playing={playing}
-                onSelect={handleSelect}
-                onFallback={handleFallback}
-              />
-            ) : (
-              <PipelineFallbackSvg activeId={active.id} onSelect={handleSelect} />
-            )}
-
-            <div className="hotspot-chips" role="group" aria-label="Pipeline stage selector">
-              {PIPELINE_STAGES.map((stage, i) => (
-                <button
-                  key={stage.id}
-                  type="button"
-                  className="hotspot-chip"
-                  aria-pressed={activeIndex === i && !overview}
-                  onClick={() => handleSelect(stage.id)}
-                >
-                  {stage.shortName}
-                </button>
-              ))}
+      // Match HardwareConcept layout: mouse clicks must not steal projector keyboard focus.
+      <div
+        className="exhibit-split enclosure-exhibit"
+        onMouseDown={audience ? undefined : (event) => event.preventDefault()}
+      >
+        <figure className="enclosure-plate">
+          {webgl === null ? (
+            <div className="enclosure-loading-placeholder" role="status">
+              Loading offline 3D end-to-end pipeline…
             </div>
+          ) : webgl ? (
+            <ThreeEndToEndFlow
+              activeId={active.id}
+              overview={overview}
+              playing={playing}
+              onSelect={handleSelect}
+              onFallback={handleFallback}
+            />
+          ) : (
+            <PipelineFallbackSvg activeId={active.id} onSelect={handleSelect} />
+          )}
 
-            <figcaption>
-              {webgl === true
-                ? 'End-to-end interaction concept · interactive offline 3D pipeline (WebGL).'
-                : `End-to-end interaction concept · static schematic fallback${fallbackReason ? ` (${fallbackReason})` : ''}.`}
-            </figcaption>
-          </figure>
+          <div className="hotspot-chips" role="group" aria-label="Pipeline stage selector">
+            {PIPELINE_STAGES.map((stage, i) => (
+              <button
+                key={stage.id}
+                type="button"
+                className="hotspot-chip"
+                aria-pressed={activeIndex === i && !overview}
+                onClick={() => handleSelect(stage.id)}
+              >
+                {stage.shortName}
+              </button>
+            ))}
+          </div>
 
-          <div className="exhibit-aside">
-            <div className="button-row" style={{ marginBottom: '0.6rem', flexWrap: 'wrap', gap: '0.45rem' }}>
+          <figcaption>
+            {webgl === true
+              ? 'End-to-end interaction concept · interactive offline 3D pipeline (WebGL).'
+              : `End-to-end interaction concept · static schematic fallback${fallbackReason ? ` (${fallbackReason})` : ''}.`}
+          </figcaption>
+        </figure>
+
+        <div className="exhibit-aside">
+          <div className="button-row" style={{ marginBottom: '0.6rem', flexWrap: 'wrap', gap: '0.45rem' }}>
+            <button
+              type="button"
+              aria-pressed={overview}
+              onClick={() => setOverview((prev) => !prev)}
+            >
+              {overview ? 'Focus selected stage' : 'Show full pipeline'}
+            </button>
+            {webgl === true && (
               <button
                 type="button"
-                aria-pressed={overview}
-                onClick={() => setOverview((prev) => !prev)}
+                aria-pressed={!playing}
+                onClick={() => setPlaying((prev) => !prev)}
               >
-                {overview ? 'Focus selected stage' : 'Show full pipeline'}
+                {playing ? 'Pause flow' : 'Play flow'}
               </button>
-              {webgl === true && (
-                <button
-                  type="button"
-                  aria-pressed={!playing}
-                  onClick={() => setPlaying((prev) => !prev)}
-                >
-                  {playing ? 'Pause flow' : 'Play flow'}
-                </button>
-              )}
-            </div>
-            <h2>Pipeline stages</h2>
-            <ol className="layer-select">
-              {PIPELINE_STAGES.map((stage, i) => (
-                <li key={stage.id}>
-                  <button
-                    type="button"
-                    aria-pressed={activeIndex === i}
-                    onClick={() => handleSelect(stage.id)}
-                  >
-                    {stage.name}
-                  </button>
-                </li>
-              ))}
-            </ol>
+            )}
           </div>
-        </div>
-
-        {explanationCard}
-      </div>
-    );
-  }
-
-  return (
-    <div className="hardware-components-layout">
-      <div className="exhibit-split enclosure-exhibit">
-        <figure className="enclosure-plate">
-          <PipelineFallbackSvg activeId={active.id} onSelect={handleSelect} />
-          <figcaption>End-to-end interaction concept · presenter preview</figcaption>
-        </figure>
-        <div className="exhibit-aside">
           <h2>Pipeline stages</h2>
           <ol className="layer-select">
             {PIPELINE_STAGES.map((stage, i) => (
@@ -291,17 +261,42 @@ export function EndToEndInteraction({
                 <button
                   type="button"
                   aria-pressed={activeIndex === i}
-                  onClick={() => setSelection(i)}
+                  onClick={() => handleSelect(stage.id)}
                 >
                   {stage.name}
                 </button>
               </li>
             ))}
           </ol>
+          {asideDetails}
         </div>
       </div>
+    );
+  }
 
-      {explanationCard}
+  return (
+    <div className="exhibit-split enclosure-exhibit">
+      <figure className="enclosure-plate">
+        <PipelineFallbackSvg activeId={active.id} onSelect={handleSelect} />
+        <figcaption>End-to-end interaction concept · presenter preview</figcaption>
+      </figure>
+      <div className="exhibit-aside">
+        <h2>Pipeline stages</h2>
+        <ol className="layer-select">
+          {PIPELINE_STAGES.map((stage, i) => (
+            <li key={stage.id}>
+              <button
+                type="button"
+                aria-pressed={activeIndex === i}
+                onClick={() => setSelection(i)}
+              >
+                {stage.name}
+              </button>
+            </li>
+          ))}
+        </ol>
+        {asideDetails}
+      </div>
     </div>
   );
 }

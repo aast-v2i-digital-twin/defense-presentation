@@ -24,7 +24,7 @@ function shouldUseWebGL(): boolean {
 export function HardwareConcept({ audience, preview, step }: { audience: boolean; preview: boolean; step: number }) {
   const [selection, setSelection] = useState<number | null>(null);
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
-  const [exploded, setExploded] = useState(true);
+  const [exploded, setExploded] = useState(step > 0);
   const [missing, setMissing] = useState(false);
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
@@ -40,9 +40,11 @@ export function HardwareConcept({ audience, preview, step }: { audience: boolean
   }, [preview]);
 
   // Follow presentation step changes when the user hasn't manually overridden the layer.
+  // Step 0 shows the assembled chassis; step 1+ explodes the layers.
   useEffect(() => {
     setSelection(null);
     setActiveHotspotId(null);
+    setExploded(step > 0);
   }, [step]);
 
   const active = selection ?? Math.min(step, LAYERS.length - 1);

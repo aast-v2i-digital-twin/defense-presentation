@@ -72,7 +72,7 @@ function shouldUseWebGL(): boolean {
 export function HardwareExplorer() {
   const [activeId, setActiveId] = useState<string>('sensor-carrier');
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
-  const [exploded, setExploded] = useState(true);
+  const [exploded, setExploded] = useState(false);
   const [activeComponentId, setActiveComponentId] = useState<ComponentId>('raspberry-pi');
   const [componentsOverview, setComponentsOverview] = useState(false);
   const [webgl, setWebgl] = useState<boolean | null>(null);
@@ -123,116 +123,6 @@ export function HardwareExplorer() {
             Inspect the four-layer vehicle-unit enclosure concept and the roadside communication chain connecting two
             edge nodes to the backend twin.
           </p>
-        </div>
-      </div>
-
-      <div className="hardware-grid">
-        <figure className="hardware-stage">
-          {webgl === null ? (
-            <div className="enclosure-loading-placeholder" role="status">
-              Loading offline 3D enclosure model…
-            </div>
-          ) : webgl ? (
-            <ThreeEnclosure
-              exploded={exploded}
-              activeId={activeId}
-              activeHotspotId={activeHotspotId}
-              onHotspot={handleHotspot}
-              onLayerHighlight={handleLayerSelect}
-              onFallback={handleFallback}
-            />
-          ) : (
-            <svg
-              viewBox="0 0 440 340"
-              role="img"
-              aria-label={`Interactive four-layer vehicle-unit enclosure schematic, ${exploded ? 'exploded' : 'assembled'} view`}
-            >
-              {LAYERS.map((layer) => {
-                const selected = layer.id === activeId;
-                const y = exploded ? layer.explodedY : layer.assembledY;
-                return (
-                  <g
-                    key={layer.id}
-                    transform={`translate(0 ${y})`}
-                    className="hardware-layer-group"
-                    onClick={() => handleLayerSelect(layer.id)}
-                    style={{ cursor: 'pointer', transition: 'transform 260ms ease' }}
-                  >
-                    <path
-                      d="M74 28 L215 0 L366 26 L225 56 Z"
-                      fill={selected ? 'rgba(212, 175, 90, 0.85)' : 'rgba(26, 52, 88, 0.88)'}
-                      stroke={selected ? '#F3D98B' : '#5CE1FF'}
-                      strokeWidth={selected ? 2.4 : 1.3}
-                    />
-                    <circle cx="342" cy="26" r="6" fill={selected ? '#5CE1FF' : '#D4AF5A'} />
-                    <text
-                      x="218"
-                      y="32"
-                      textAnchor="middle"
-                      fill={selected ? '#071022' : '#F6EFDC'}
-                      fontSize="11.5"
-                      fontWeight="700"
-                      fontFamily="var(--font-body)"
-                    >
-                      {layer.label}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-          )}
-
-          <div className="hotspot-chips" role="group" aria-label="Enclosure component hotspots">
-            {ENCLOSURE_HOTSPOTS.map((spot) => (
-              <button
-                key={spot.id}
-                type="button"
-                className="hotspot-chip"
-                aria-pressed={activeHotspotId === spot.id}
-                onClick={() => handleHotspot(spot.id)}
-              >
-                {spot.name}
-              </button>
-            ))}
-          </div>
-
-          <figcaption>
-            {webgl === true
-              ? 'Offline 3D GLB concept enclosure (WebGL). Drag to rotate, scroll to zoom, or use camera controls and component hotspots. Static SVG schematic shown when WebGL is unavailable.'
-              : `Static schematic fallback${fallbackReason ? ` (${fallbackReason})` : ''}. Tap any layer or component hotspot to inspect its role.`}
-          </figcaption>
-        </figure>
-
-        <div className="hardware-detail">
-          <div className="button-row">
-            <button type="button" aria-pressed={exploded} onClick={() => setExploded((prev) => !prev)}>
-              {exploded ? 'Show assembled stack' : 'Show exploded layers'}
-            </button>
-          </div>
-          <div className="layer-buttons" role="group" aria-label="Enclosure layer controls">
-            {LAYERS.map((layer) => (
-              <button
-                key={layer.id}
-                type="button"
-                aria-pressed={layer.id === activeId}
-                onClick={() => handleLayerSelect(layer.id)}
-              >
-                <strong>{layer.label}</strong>
-                <span>{layer.components}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="hardware-callout" aria-live="polite">
-            <h3>{activeLayer.label}</h3>
-            {activeHotspot && (
-              <p className="hotspot-active-note">
-                Selected component: <strong>{activeHotspot.name}</strong> — {activeHotspot.label}
-              </p>
-            )}
-            <p>{activeLayer.summary}</p>
-            <small>{activeLayer.components}</small>
-          </div>
         </div>
       </div>
 
@@ -390,6 +280,116 @@ export function HardwareExplorer() {
             </div>
           );
         })()}
+      </div>
+
+      <div className="hardware-grid">
+        <figure className="hardware-stage">
+          {webgl === null ? (
+            <div className="enclosure-loading-placeholder" role="status">
+              Loading offline 3D enclosure model…
+            </div>
+          ) : webgl ? (
+            <ThreeEnclosure
+              exploded={exploded}
+              activeId={activeId}
+              activeHotspotId={activeHotspotId}
+              onHotspot={handleHotspot}
+              onLayerHighlight={handleLayerSelect}
+              onFallback={handleFallback}
+            />
+          ) : (
+            <svg
+              viewBox="0 0 440 340"
+              role="img"
+              aria-label={`Interactive four-layer vehicle-unit enclosure schematic, ${exploded ? 'exploded' : 'assembled'} view`}
+            >
+              {LAYERS.map((layer) => {
+                const selected = layer.id === activeId;
+                const y = exploded ? layer.explodedY : layer.assembledY;
+                return (
+                  <g
+                    key={layer.id}
+                    transform={`translate(0 ${y})`}
+                    className="hardware-layer-group"
+                    onClick={() => handleLayerSelect(layer.id)}
+                    style={{ cursor: 'pointer', transition: 'transform 260ms ease' }}
+                  >
+                    <path
+                      d="M74 28 L215 0 L366 26 L225 56 Z"
+                      fill={selected ? 'rgba(212, 175, 90, 0.85)' : 'rgba(26, 52, 88, 0.88)'}
+                      stroke={selected ? '#F3D98B' : '#5CE1FF'}
+                      strokeWidth={selected ? 2.4 : 1.3}
+                    />
+                    <circle cx="342" cy="26" r="6" fill={selected ? '#5CE1FF' : '#D4AF5A'} />
+                    <text
+                      x="218"
+                      y="32"
+                      textAnchor="middle"
+                      fill={selected ? '#071022' : '#F6EFDC'}
+                      fontSize="11.5"
+                      fontWeight="700"
+                      fontFamily="var(--font-body)"
+                    >
+                      {layer.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+
+          <div className="hotspot-chips" role="group" aria-label="Enclosure component hotspots">
+            {ENCLOSURE_HOTSPOTS.map((spot) => (
+              <button
+                key={spot.id}
+                type="button"
+                className="hotspot-chip"
+                aria-pressed={activeHotspotId === spot.id}
+                onClick={() => handleHotspot(spot.id)}
+              >
+                {spot.name}
+              </button>
+            ))}
+          </div>
+
+          <figcaption>
+            {webgl === true
+              ? 'Offline 3D GLB concept enclosure (WebGL). Drag to rotate, scroll to zoom, or use camera controls and component hotspots. Static SVG schematic shown when WebGL is unavailable.'
+              : `Static schematic fallback${fallbackReason ? ` (${fallbackReason})` : ''}. Tap any layer or component hotspot to inspect its role.`}
+          </figcaption>
+        </figure>
+
+        <div className="hardware-detail">
+          <div className="button-row">
+            <button type="button" aria-pressed={exploded} onClick={() => setExploded((prev) => !prev)}>
+              {exploded ? 'Show assembled stack' : 'Show exploded layers'}
+            </button>
+          </div>
+          <div className="layer-buttons" role="group" aria-label="Enclosure layer controls">
+            {LAYERS.map((layer) => (
+              <button
+                key={layer.id}
+                type="button"
+                aria-pressed={layer.id === activeId}
+                onClick={() => handleLayerSelect(layer.id)}
+              >
+                <strong>{layer.label}</strong>
+                <span>{layer.components}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="hardware-callout" aria-live="polite">
+            <h3>{activeLayer.label}</h3>
+            {activeHotspot && (
+              <p className="hotspot-active-note">
+                Selected component: <strong>{activeHotspot.name}</strong> — {activeHotspot.label}
+              </p>
+            )}
+            <p>{activeLayer.summary}</p>
+            <small>{activeLayer.components}</small>
+          </div>
+        </div>
       </div>
 
       <div className="hardware-components">

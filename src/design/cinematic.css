@@ -157,16 +157,68 @@
     height: 310px;
   }
 }
-.projector .enclosure-stage, .projector .enclosure-loading-placeholder { height: calc(var(--s) * 23.5); }
-.projector .enclosure-plate { display: grid; gap: .4em; }
-.projector .enclosure-viewer, .projector .enclosure-controls, .projector .hotspot-chips { gap: .4em; }
-.projector .enclosure-controls button, .projector .hotspot-chip { padding: .3em .55em; font-size: .68em; }
-.projector .hotspot-chips { flex-wrap: nowrap; white-space: nowrap; gap: .3em; }
-.projector .hotspot-chip { padding: .3em .5em; font-size: .63em; }
+.projector .enclosure-exhibit { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 0.9em; }
+.projector .enclosure-stage, .projector .enclosure-loading-placeholder { height: calc(var(--s) * 20); }
+.projector .enclosure-plate { display: grid; gap: .34em; }
+.projector .enclosure-viewer, .projector .enclosure-controls, .projector .hotspot-chips { gap: .35em; }
+.projector .enclosure-controls button { padding: .3em .58em; font-size: .72em; }
+.projector .hotspot-chips { flex-wrap: wrap; white-space: nowrap; gap: .28em; }
+.projector .hotspot-chip { padding: .28em .54em; font-size: .69em; }
 .projector .enclosure-hint { display: none; }
-.projector .hotspot-active-note { font-size: .84em; }
-.projector .enclosure-exhibit .exhibit-aside { gap: .35em; }
-.projector .enclosure-exhibit .button-row { font-size: .85em; }
+.projector .enclosure-exhibit .exhibit-aside { gap: .32em; }
+.projector .enclosure-exhibit .exhibit-aside h2 { font-size: 1.1em; margin: 0; }
+.projector .enclosure-exhibit .button-row { font-size: .88em; margin-bottom: .15em !important; }
+.projector .enclosure-exhibit .hotspot-active-note { font-size: .88em; line-height: 1.26; }
+.projector .enclosure-exhibit .exhibit-aside p[aria-live="polite"] { font-size: .88em; line-height: 1.32; }
+
+/* Unified aside details for hardware-components & hardware-link matching the chassis slide */
+.layer-select--two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.28em 1.75em;
+  padding-left: 1.55em;
+}
+
+.aside-breakdown {
+  margin: 0.14em 0 0;
+  padding-top: 0.34em;
+  border-top: 1px solid rgba(92, 225, 255, 0.2);
+  display: grid;
+  gap: 0.26em;
+}
+
+.aside-breakdown div {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  gap: 0.45em;
+  align-items: baseline;
+}
+
+.aside-breakdown dt {
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+
+.aside-breakdown dd {
+  margin: 0;
+  font-size: 0.8em;
+  line-height: 1.28;
+  color: var(--cream);
+}
+
+.projector .enclosure-exhibit > .enclosure-plate,
+.projector .enclosure-exhibit > .exhibit-aside { min-width: 0; }
+.projector [data-scene="hardware-components"] .hotspot-chip { padding: 0.26em 0.5em; font-size: 0.67em; }
+.projector [data-scene="hardware-components"] .layer-select--two-col { gap: 0.26em 1.75em; padding-left: 1.55em; }
+.projector [data-scene="hardware-components"] .layer-select--two-col button { padding: 0.26em 0.48em; font-size: 0.8em; line-height: 1.18; }
+.projector [data-scene="hardware-link"] .layer-select button,
+.projector [data-scene="vehicle-unit"] .layer-select button { padding: 0.26em 0.55em; font-size: 0.88em; line-height: 1.2; }
+.projector .aside-breakdown { gap: 0.24em; padding-top: 0.28em; }
+.projector .aside-breakdown dt { font-size: 0.72em; }
+.projector .aside-breakdown dd { font-size: 0.79em; line-height: 1.26; }
+
 .vote-road { display: block; width: 100%; height: auto; max-height: calc(var(--s) * 25); background: #102441; }
 .vote-inputs { display: grid; gap: .3em; }
 .vote-inputs label { display: flex; align-items: center; justify-content: space-between; gap: .5em; font-size: .85em; }
