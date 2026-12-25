@@ -1,6 +1,11 @@
 import './future-work.css';
 
-const GROUPS = ['Measure speed and capacity', 'Improve verification and detection', 'Validate sensors, consensus and forecasting'];
+const GROUPS = [
+  'RSU–DVU integration & dashboard',
+  'Production line, datasets & Raft',
+  'Confidence & predictive AI',
+  'Compact PCB architecture',
+];
 const CHECKS = [
   ['Camera AI', 'Public dashcam videos', 'Footage from our own project'],
   ['Accident sensor (IMU)', 'Recorded clips', 'Trials on a physical vehicle'],

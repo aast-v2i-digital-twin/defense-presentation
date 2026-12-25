@@ -1,10 +1,10 @@
 .scene--directions .scene-detail, .scene--limitations .scene-detail, .scene--conclusion .scene-detail { flex: 1 1 auto; }
-.directions { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1em; margin: .3em 0; padding: 0; list-style: none; }
-.directions > li { display: grid; grid-template-rows: 3.2em 1fr 1fr; gap: .8em; padding: 1em; background: rgba(11, 23, 48, .85); border: 1px solid var(--line); border-top: 3px solid var(--line); opacity: .72; transition: opacity 420ms, border-color 420ms; }
+.directions { flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75em .9em; margin: .2em 0; padding: 0; list-style: none; }
+.directions > li { display: grid; grid-template-rows: auto 1fr 1fr; gap: .45em; padding: .7em .9em; background: rgba(11, 23, 48, .85); border: 1px solid var(--line); border-top: 3px solid var(--line); opacity: .76; transition: opacity 420ms, border-color 420ms; }
 .directions > li[aria-current] { opacity: 1; border-color: var(--gold); }
-.scene .directions h2 { margin: 0; color: var(--gold-2); font-size: 1.1em; font-weight: 600; line-height: 1.3; }
-.directions p { padding-top: .7em; color: var(--cream); border-top: 1px solid var(--line); }
-.directions b { display: block; color: var(--cyan); font: 600 1.35em var(--font-mono); }
+.scene .directions h2 { margin: 0; color: var(--gold-2); font-size: 1.02em; font-weight: 600; line-height: 1.22; }
+.directions p { margin: 0; padding-top: .45em; font-size: .88em; line-height: 1.28; color: var(--cream); border-top: 1px solid var(--line); }
+.directions b { display: inline-block; margin-right: .45em; color: var(--cyan); font: 600 1.05em var(--font-mono); }
 
 .limitations { flex: 1 1 auto; width: 100%; margin: .3em 0; border-collapse: collapse; text-align: left; }
 .limitations th, .limitations td { padding: .55em .8em; border-bottom: 1px solid var(--line); vertical-align: middle; }
