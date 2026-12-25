@@ -27,6 +27,7 @@ import { CameraModel } from '../sections/camera/CameraModel';
 import { VoteExhibit } from '../sections/consensus/VoteExhibit';
 import { ProtocolExhibit } from '../sections/protocols/ProtocolExhibit';
 import { OperatingPhasesFilm } from '../sections/protocols/OperatingPhasesFilm';
+import { CryptoMotivationExhibit } from '../sections/protocols/CryptoMotivationExhibit';
 import { ResearchMetrics } from './ResearchMetrics';
 import { RehearsalImage } from './RehearsalImage';
 
@@ -54,7 +55,7 @@ export function SceneFrame({ scene, step, audience = false, preview = false }: {
         </div>
         <div className="scene-detail">
           <SceneVisual scene={scene} step={step} audience={audience} preview={preview} />
-          {!['video', 'phases', 'directions', 'authentication', 'simulation-map', 'network-results', 'forecast', 'signal', 'votes', 'protocol', 'limitations'].includes(scene.visual) &&
+          {!['video', 'phases', 'directions', 'authentication', 'simulation-map', 'network-results', 'forecast', 'signal', 'votes', 'protocol', 'limitations', 'crypto-motivation'].includes(scene.visual) &&
             !(scene.visual === 'architecture' && scene.section === 'dashboard') && <div className="scene-copy">
             {scene.content.map((line) => <p key={line}>{line}</p>)}
           </div>}
@@ -88,6 +89,7 @@ function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: n
     case 'network-results': return <NetworkFigures key={step} step={step} audience={audience} />;
     case 'votes': return <VoteExhibit step={step} audience={audience} preview={preview} />;
     case 'protocol': return <ProtocolExhibit audience={audience} preview={preview} />;
+    case 'crypto-motivation': return <CryptoMotivationExhibit audience={audience} preview={preview} />;
     case 'camera-model': return <CameraModel step={step} />;
     case 'camera-metrics': return <ResearchMetrics />;
     case 'conclusion': return <Conclusion />;

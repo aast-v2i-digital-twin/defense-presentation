@@ -1,7 +1,8 @@
 /* Full-canvas cinematic protocol & 5-phase films for Mark's section */
 
 .scene--protocol .scene-detail,
-.scene--phases .scene-detail {
+.scene--phases .scene-detail,
+.scene--crypto-motivation .scene-detail {
   flex: 1 1 auto;
   min-height: 0;
   gap: 0;
