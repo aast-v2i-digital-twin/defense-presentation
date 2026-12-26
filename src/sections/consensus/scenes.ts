@@ -1,8 +1,29 @@
 import type { Scene } from '../../engine/SceneContract';
 
-const scope = { section: 'consensus', owner: 'Ehab' };
+const scope = { section: 'consensus', owner: 'Ehab', assets: [] };
 export const consensusScenes: Scene[] = [
-  { ...scope, steps: [], assets: [], id: "consensus-start", title: "Raft-inspired Consensus", seconds: 15, visual: "transition", sources: ["Canva 11"], evidence: "concept", content: ["The RSU leads a Raft-inspired decision process adapted for nearby vehicle observations."] },
-  { ...scope, steps: ["Inspect the camera viewpoints","Collect eligible reports","Convert eligible reports into yes/no votes"], assets: [], id: "roadside-check", title: "One road, different views", seconds: 135, visual: "votes", sources: ["Canva 12–13"], evidence: "illustrative", content: ["A verified alert starts collection. Angle, camera position, distance and occlusion change the observations.","The RSU keeps one nearby, timely report per vehicle with supporting visual evidence."] },
-  { ...scope, steps: [], assets: [], id: "roadside-decision", title: "What the roadside unit returns", seconds: 90, visual: "text", sources: ["Canva 13"], evidence: "concept", content: ["The RSU uses a majority only when sufficient reports exist. It returns confirmed, not confirmed or unresolved, with vote counts, average score and evidence.","Not confirmed and unresolved leave open the possibility of an accident. A verified message establishes message checks, while the physical observation still needs evidence."] },
+  {
+    ...scope, id: 'consensus-start', title: 'Raft-inspired Consensus',
+    seconds: 15, visual: 'transition', steps: [], sources: ['Canva 11'], evidence: 'concept',
+    content: ['What happens when cameras disagree?', 'The roadside unit (RSU) leads a vote among nearby vehicles.'],
+  },
+  {
+    ...scope, id: 'roadside-check', title: 'How the RSU decides',
+    seconds: 135, visual: 'votes', sources: ['Canva 12–13'], evidence: 'illustrative',
+    steps: ['Collect camera reports', 'Check distance and time', 'One vote per vehicle', 'Check the majority'],
+    content: ['A verified alert starts collection. Position, angle, distance and occlusion affect camera scores.',
+      'Keep one timely, nearby report per vehicle with visual evidence. Count yes/no votes only with sufficient reports.'],
+  },
+  {
+    ...scope, id: 'roadside-decision', title: 'Three possible outcomes',
+    seconds: 90, visual: 'text', steps: [], sources: ['Canva 13'], evidence: 'concept',
+    content: [
+      'Confirmed', 'Enough reports and a Yes majority.',
+      'Not confirmed', 'Enough reports and a No majority.',
+      'Unresolved', 'Too few eligible reports or no majority.',
+      'The RSU returns the decision, vote counts, average score and supporting evidence.',
+      'Neither “Not confirmed” nor “Unresolved” rules out a crash.',
+      'A verified message can still contain a mistaken observation.',
+    ],
+  },
 ];

@@ -1,211 +1,75 @@
-/* Full-canvas cinematic Raft-inspired consensus film for Ehab's section */
-
-.scene--votes .scene-detail {
-  flex: 1 1 auto;
-  min-height: 0;
-  gap: 0;
+[data-scene="roadside-check"] .scene-detail { flex: 1; }
+.rsu-film { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: .6em; }
+.rsu-canvas {
+  background: radial-gradient(ellipse at 50% 50%, #173757, #071426 85%);
+  flex: 1; min-height: 0; position: relative; overflow: hidden;
+  border-block: 1px solid #5ce1ff40;
+}
+.rsu-canvas svg { display: block; position:absolute; inset:0; fill:var(--cream); text-anchor:middle; font: 650 1em var(--font-body); }
+.rsu-caption { display:flex; align-items:center; gap:1em; min-height:3.1em; font-size:.97em; line-height:1.32; }
+.rsu-caption strong { color:var(--gold-2); padding-right:1em; border-right:2px solid var(--gold-3); }
+.rsu-actions { display:flex; gap:.4em; flex-wrap:wrap; font-size:.86em; }
+.rsu-actions [aria-pressed=true] { color:var(--cyan); }
+.rsu-ping { transform-box:fill-box; transform-origin:center; animation:rsu-ring 4.6s ease-out infinite; }
+.rsu-signal { filter:drop-shadow(0 0 4px currentColor); stroke-dasharray: 4 101; animation:rsu-send 5s cubic-bezier(.4,0,.2,1) infinite; }
+.rsu-cones { animation:rsu-scan 5s ease-in-out infinite, rsu-widen .8s ease-out both; }
+.rsu-focus { transform-origin:50% 50%; animation:rsu-enter .85s cubic-bezier(.4,0,.2,1) both; }
+.rsu-label { animation:rsu-reveal .55s ease-out both; }
+@keyframes rsu-ring { 0% {transform:scale(.72);opacity:.95} 55%,100% {transform:scale(1.42);opacity:0} }
+@keyframes rsu-send { 0% {stroke-dashoffset:3} 55%,100% {stroke-dashoffset:-100} }
+@keyframes rsu-scan { 0%,60%,100% {opacity:1} 30% {opacity:.46} }
+@keyframes rsu-enter { from {transform:scale(.965)} to {transform:scale(1)} }
+@keyframes rsu-reveal { from {opacity:0} to {opacity:1} }
+.rsu-vehicle { transition:opacity .6s ease; }
+.rsu-verdict { transform-box:fill-box; transform-origin:center; animation:rsu-confirm .65s cubic-bezier(.4,0,.2,1) both; }
+.rsu-receive { transform-box:fill-box; transform-origin:center; animation:rsu-receive 5s 1.65s ease-out infinite both; }
+.rsu-block { filter:drop-shadow(0 0 6px #ffa94d); }
+.rsu-caption { animation:rsu-reveal .35s ease-out both; }
+@keyframes rsu-confirm { from {opacity:0; transform:translateY(14px) scale(.95)} to {opacity:1;transform:none} }
+@keyframes rsu-receive { 0%,45%,100% {opacity:0} 5% {opacity:1} 0% {transform:scale(1)} 45%,100% {transform:scale(1.18,1.4)} }
+@keyframes rsu-widen { from {clip-path:inset(47% 0)} to {clip-path:inset(0)} }
+.rsu-still *, .rsu-paused * { animation-play-state:paused; }
+.rsu-still * { animation:none; transition:none; }
+[data-scene="roadside-decision"] .scene-detail { flex:1; justify-content:center; margin:0; }
+[data-scene="roadside-decision"] .scene-copy {
+  display:grid; grid-template-columns: 30% 1fr; gap:0; font-size:1em; max-width:none;
+}
+[data-scene="roadside-decision"] .scene-copy p {
+  display:flex; align-items:center; padding:.62em .8em; border-bottom:1px solid var(--line);
+  animation:rsu-reveal .55s ease-out both;
+}
+[data-scene="roadside-decision"] .scene-copy p:nth-child(-n+6):nth-child(odd) {
+  font-size:1.18em; font-weight:700; color:var(--state); gap:.65em;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--state) 12%,transparent),transparent);
+}
+[data-scene="roadside-decision"] .scene-copy p:nth-child(1) { --state:var(--green); --symbol:'✓'; }
+[data-scene="roadside-decision"] .scene-copy p:nth-child(3) { --state:var(--red); --symbol:'×'; }
+[data-scene="roadside-decision"] .scene-copy p:nth-child(5) { --state:var(--amber); --symbol:'?'; }
+[data-scene="roadside-decision"] .scene-copy p:nth-child(-n+6):nth-child(odd)::before {
+  content:var(--symbol); border:1.5px solid; border-radius:50%; width:1.5em; line-height:1.5; text-align:center; flex:none;
+}
+[data-scene="roadside-decision"] .scene-copy p:nth-child(n+7) {
+  grid-column:1/-1; padding:.22em 0; border:0; font-size:.94em;
+}
+[data-scene="roadside-decision"] .scene-copy p:nth-child(7) { margin-top:.85em; color:var(--cyan); }
+[data-scene="roadside-decision"] .scene-copy p:last-child { color:var(--gold-2); font-weight:600; }
+.audience .rsu-canvas { flex:auto; aspect-ratio:1200/422; }
+@media(max-width:700px) {
+  .audience .rsu-caption { flex-direction:column; align-items:flex-start; gap:.35em; }
+  .audience .rsu-caption strong { border:0; }
+  .audience .rsu-canvas { overflow-x:auto; min-height:228px; }
+  .audience .rsu-canvas svg { min-width:640px; }
+  .audience [data-scene="roadside-decision"] .scene-copy { grid-template-columns:1fr; }
+  .audience [data-scene="roadside-decision"] .scene-copy p { padding:.45em; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .projector [data-scene="roadside-decision"] .scene-copy p:nth-child(n+3) { animation-delay:.16s; }
+  .projector [data-scene="roadside-decision"] .scene-copy p:nth-child(n+5) { animation-delay:.32s; }
+  .projector [data-scene="roadside-decision"] .scene-copy p:nth-child(n+7) { animation-delay:.48s; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .rsu-vehicle { transition:none; }
+  .rsu-film *, [data-scene="roadside-decision"] .scene-copy p { animation:none; }
 }
 
-.ehab-film {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 0.45em;
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.ehab-stage {
-  position: relative;
-  min-height: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid rgba(92, 225, 255, 0.22);
-  background: radial-gradient(ellipse at 45% 42%, #0e2242 0%, #071226 68%, #040914 100%);
-  box-shadow: inset 0 0 54px rgba(4, 9, 20, 0.72);
-}
-
-.ehab-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.ehab-hud-top {
-  position: absolute;
-  top: 0.6em;
-  left: 0.8em;
-  right: 0.8em;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.65em;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.ehab-beat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  padding: 0.24em 0.65em;
-  background: rgba(7, 16, 34, 0.84);
-  border: 1px solid rgba(212, 175, 90, 0.38);
-  color: var(--gold-2);
-  font-size: 0.73em;
-  font-weight: 600;
-}
-
-.ehab-beat-pill b {
-  color: var(--cyan);
-  font-family: var(--font-mono);
-}
-
-.ehab-tag {
-  padding: 0.22em 0.6em;
-  background: rgba(7, 16, 34, 0.8);
-  border: 1px solid rgba(52, 72, 106, 0.75);
-  color: var(--muted);
-  font-size: 0.68em;
-  font-family: var(--font-mono);
-}
-
-.ehab-caption {
-  position: absolute;
-  left: 0.8em;
-  right: 0.8em;
-  bottom: 0.55em;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75em;
-  padding: 0.36em 0.75em;
-  background: linear-gradient(90deg, rgba(6, 14, 31, 0.92), rgba(11, 23, 48, 0.84));
-  border-left: 2px solid var(--gold);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.ehab-caption p {
-  margin: 0;
-  color: var(--cream);
-  font-size: 0.8em;
-  line-height: 1.28;
-}
-
-.ehab-outcome-pill {
-  flex-shrink: 0;
-  font-size: 0.72em;
-  font-weight: 700;
-  padding: 0.18em 0.58em;
-  border: 1px solid currentColor;
-  white-space: nowrap;
-}
-
-.ehab-outcome-pill.is-confirmed {
-  color: var(--green);
-  background: rgba(125, 224, 168, 0.14);
-}
-
-.ehab-outcome-pill.is-not-confirmed {
-  color: var(--red);
-  background: rgba(255, 121, 136, 0.14);
-}
-
-.ehab-outcome-pill.is-unresolved {
-  color: var(--amber);
-  background: rgba(255, 192, 121, 0.14);
-}
-
-.ehab-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: rgba(52, 72, 106, 0.35);
-  pointer-events: none;
-  z-index: 3;
-}
-
-.ehab-progress span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--gold), var(--cyan));
-}
-
-.ehab-transport {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6em;
-  flex-wrap: wrap;
-  padding: 0.36em 0.6em;
-  background: rgba(11, 23, 48, 0.88);
-  border: 1px solid var(--line);
-  font-size: 0.78em;
-}
-
-.ehab-transport--discreet {
-  padding: 0.2em 0.5em;
-  background: rgba(7, 16, 34, 0.45);
-  border-color: rgba(52, 72, 106, 0.3);
-  font-size: 0.7em;
-  opacity: 0.22;
-  transition: opacity 220ms cubic-bezier(0.4, 0, 0.2, 1), background-color 220ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.ehab-transport--discreet:hover,
-.ehab-transport--discreet:focus-within {
-  opacity: 0.96;
-  background: rgba(11, 23, 48, 0.92);
-}
-
-.ehab-transport button {
-  padding: 0.28em 0.6em;
-  font-size: 0.94em;
-  background: rgba(15, 31, 63, 0.95);
-}
-
-.ehab-btn-group {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  flex-wrap: wrap;
-}
-
-.audience .ehab-stage {
-  aspect-ratio: 16 / 9;
-  height: auto;
-  min-height: 220px;
-}
-
-@media (max-width: 700px) {
-  .audience .ehab-stage {
-    aspect-ratio: auto;
-    min-height: 0;
-  }
-
-  .audience .ehab-canvas {
-    aspect-ratio: 16 / 10;
-    height: auto;
-  }
-
-  .audience .ehab-tag {
-    display: none;
-  }
-
-  .audience .ehab-caption {
-    position: static;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 0.45em 0.6em;
-  }
-
-  .audience .ehab-transport {
-    opacity: 1;
-    font-size: 0.8em;
-  }
-}
+.rsu-caption strong { white-space:nowrap; }
