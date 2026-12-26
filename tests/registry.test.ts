@@ -30,7 +30,7 @@ test('duplicate, incomplete, missing and mistimed scenes fail validation', () =>
 test('scene step navigation reverses across scene boundaries', () => {
   const road = fromHash(scenes, 'road-story/2');
   const afterRoad = move(scenes, road, 1);
-  assert.equal(scenes[afterRoad.index].id, 'reporting-problem');
+  assert.equal(scenes[afterRoad.index].id, 'project-team');
   assert.deepEqual(move(scenes, afterRoad, -1), road);
   assert.deepEqual(move(scenes, afterRoad, -1, true), { index: road.index, step: 0 });
   assert.deepEqual(fromHash(scenes, 'missing/4'), { index: 0, step: 0 });

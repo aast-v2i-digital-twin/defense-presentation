@@ -83,8 +83,8 @@ test('audience works on a narrow mobile viewport without external requests', asy
   }
   await page.getByRole('combobox').selectOption(String(scenes.findIndex((scene) => scene.id === 'road-story')));
   await expect.poll(() => page.locator('.road-photo').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Next step' }).click();
-  await expect(page).toHaveURL(/road-story\/1$/);
+  await page.getByRole('button', { name: 'Next scene' }).click();
+  await expect(page).toHaveURL(/project-team\/0$/);
   await page.getByRole('combobox').selectOption(String(scenes.findIndex((scene) => scene.id === 'imu-trigger')));
   await page.getByRole('button', { name: 'Ordinary movement' }).click();
   await expect(page.getByRole('img', { name: 'Illustrative ordinary movement below the threshold' })).toBeVisible();
@@ -131,11 +131,11 @@ test('navigation, fullscreen, timers, blackout and private notes synchronize app
   await page.getByRole('button', { name: 'Advance step' }).click();
   await expect(projector).toHaveURL(/road-story\/0$/);
   await projector.keyboard.press('Space');
-  await expect(page).toHaveURL(/road-story\/1$/);
+  await expect(page).toHaveURL(/project-team\/0$/);
   await projector.keyboard.press('ArrowLeft');
   await expect(page).toHaveURL(/road-story\/0$/);
   await projector.keyboard.press('PageDown');
-  await expect(page).toHaveURL(/reporting-problem\/0$/);
+  await expect(page).toHaveURL(/project-team\/0$/);
   await projector.keyboard.press('PageUp');
   await expect(page).toHaveURL(/road-story\/0$/);
   await projector.keyboard.press('f');

@@ -1,0 +1,2 @@
+.camera-bars .bar-track { position: relative; }
+.bar-threshold { position: absolute; top: -.35em; bottom: -.35em; border-left: 2px dashed var(--red); }

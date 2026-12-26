@@ -1,0 +1,22 @@
+.scene--intro-film .scene-detail { flex: 1 1 auto; gap: 0; }
+.scene--intro-film .scene-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.scene[data-scene='project-team'] .scene-status { display: none; }
+.intro-film .cam-stage text.intro-display { font-family: var(--font-display); }
+.intro-film .road-photo { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; object-position: center; }
+.intro-film .road-shade { position: absolute; inset: 0; background: var(--ink); }
+.intro-film .road-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-film .opening-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+@media (max-width: 700px) {
+  .audience .scene--intro-film .cam-stage { aspect-ratio: 8 / 3; }
+  .audience .scene--intro-film .scene-copy { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+.projector .cam-film .cam-controls:not(:hover, :focus-within) { opacity: 0; }
+.intro-film .cam-stage > svg { pointer-events: none; }
+.projector :is([data-scene='road-story'], [data-scene='camera-intro']) :is(.scene-heading, .cam-caption, .scene-footer) { position: absolute; inset: auto 0 0; opacity: 0; pointer-events: none; }
+.projector :is([data-scene='road-story'], [data-scene='camera-intro']) .scene-footer { height: 0; min-height: 0; padding: 0; margin: 0; border: 0; }
+.projector [data-scene='road-story'] .scene-detail { position: absolute; inset: 0 calc((100cqw - 100vw) / 2); }
+.projector [data-scene='road-story'] :is(.cam-film, .cam-stage) { height: 100%; border: 0; }
+.projector [data-scene='road-story'] .cam-film { grid-template-rows: minmax(0, 1fr); }
+.projector [data-scene='road-story'] .scene-header { position: relative; z-index: 1; text-shadow: 0 1px 8px var(--ink); }
+.projector [data-scene='camera-intro'] .cam-stage { border: 0; background: none; }
+.intro-film .cam-stage > svg { overflow: visible; }

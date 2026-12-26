@@ -22,9 +22,11 @@ h1, h2, p, figure { margin: 0; }
 .warning { color: var(--amber); }
 .accepted { color: var(--green); }
 
-.projector { height: 100dvh; display: grid; place-items: center; background: #000; }
-.projector .stage { width: min(100vw, 100dvh * 16 / 9); }
+/* The slide fills taller screens. On wider ones its own background continues to the edges, so no black bars show. */
+.projector { height: 100dvh; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 56% -30%, #223c6b, var(--navy) 60%, var(--ink)); }
 .stage { aspect-ratio: 16 / 9; container-type: inline-size; width: 100%; }
+.projector .stage { width: min(100vw, 100dvh * 16 / 9); height: 100dvh; aspect-ratio: auto; }
+.projector .stage .scene { background: none; }
 .black-screen { position: fixed; inset: 0; background: #000; z-index: 10; }
 .scene {
   --s: 1cqw;

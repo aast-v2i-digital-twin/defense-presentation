@@ -18,17 +18,20 @@ import { SensorToBackend } from '../sections/hardware/SensorToBackend';
 import { Conclusion } from '../sections/future-work/Conclusion';
 import { FutureDirections, Limitations } from '../sections/future-work/FutureWork';
 import { CoverArtwork } from '../sections/introduction/CoverArtwork';
+import { IntroFilm } from '../sections/introduction/IntroFilm';
 import { Architecture } from '../sections/introduction/Architecture';
 import { AuthenticationExhibit } from '../sections/simulation/AuthenticationExhibit';
 import { NetworkFigures } from '../sections/evaluation-network/NetworkFigures';
 import { DatasetScene } from '../sections/simulation/DatasetScene';
 import { SimulationSetup } from '../sections/simulation/SimulationSetup';
+import { CameraDemo } from '../sections/camera/CameraDemo';
 import { CameraModel } from '../sections/camera/CameraModel';
+import { CameraMetrics, ClipScores } from '../sections/evaluation-camera/CameraResults';
+import { DataLimits } from '../sections/evaluation-camera/DataLimits';
 import { VoteExhibit } from '../sections/consensus/VoteExhibit';
 import { ProtocolExhibit } from '../sections/protocols/ProtocolExhibit';
 import { OperatingPhasesFilm } from '../sections/protocols/OperatingPhasesFilm';
 import { CryptoMotivationExhibit } from '../sections/protocols/CryptoMotivationExhibit';
-import { ResearchMetrics } from './ResearchMetrics';
 import { RehearsalImage } from './RehearsalImage';
 
 const SignalPlot = lazy(() => import('../sections/dashboard-triggering/SignalPlot'));
@@ -40,7 +43,7 @@ export function SceneFrame({ scene, step, audience = false, preview = false }: {
     {cover && <CoverArtwork />}
     <header className="scene-header">
       <UniversityBranding />
-      <span>{cover ? 'AASTMT · College of Computing and Information Technology' : section.title}</span>
+      <span>{cover ? 'AASTMT · College of Computing and Information Technology' : scene.topic ?? section.title}</span>
     </header>
     {cover ? <motion.div className="cover-body" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <p className="cover-kicker">{scene.content[1]}</p>
@@ -71,6 +74,7 @@ export function SceneFrame({ scene, step, audience = false, preview = false }: {
 
 function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: number; audience: boolean; preview: boolean }) {
   switch (scene.visual) {
+    case 'intro-film': return <IntroFilm id={scene.id} audience={audience} preview={preview} />;
     case 'road': return <TechnicalDiagram step={step} />;
     case 'flow': return scene.id === 'hardware-link'
       ? <EndToEndInteraction step={step} audience={audience} preview={preview} />
@@ -79,7 +83,7 @@ function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: n
     case 'signal': return preview ? <div className="video-state">Interactive IMU signal</div> : <Suspense fallback={<p role="status">Loading signal plot…</p>}><SignalPlot step={step} audience={audience} preview={preview} /></Suspense>;
     case 'forecast-results': return <ForecastComparison />;
     case 'imu-results': return <IMUComparison />;
-    case 'video': return <LocalVideo path={scene.assets[0].path} audience={audience} preview={preview} />;
+    case 'video': return scene.id === 'camera-demo' ? <CameraDemo path={scene.assets[0].path} audience={audience} preview={preview} /> : <LocalVideo path={scene.assets[0].path} audience={audience} preview={preview} />;
     case 'hardware': return <HardwareConcept step={step} audience={audience} preview={preview} />;
     case 'hardware-components': return <HardwareComponentsSlide step={step} audience={audience} preview={preview} />;
     case 'architecture': return scene.section === 'dashboard'
@@ -90,14 +94,15 @@ function SceneVisual({ scene, step, audience, preview }: { scene: Scene; step: n
     case 'votes': return <VoteExhibit step={step} audience={audience} preview={preview} />;
     case 'protocol': return <ProtocolExhibit audience={audience} preview={preview} />;
     case 'crypto-motivation': return <CryptoMotivationExhibit audience={audience} preview={preview} />;
-    case 'camera-model': return <CameraModel step={step} />;
-    case 'camera-metrics': return <ResearchMetrics />;
+    case 'camera-model': return <CameraModel id={scene.id} />;
+    case 'camera-metrics': return <CameraMetrics />;
     case 'conclusion': return <Conclusion />;
     case 'camera-clips': return <figure className="source-still">
       <RehearsalImage file="camera-clips.png" alt="Original camera experiment score traces for three road clips" audience={audience}
-        fallback={<p>Clip maxima · 0.55, 0.44, 0.15</p>} />
+        fallback={<ClipScores />} />
     </figure>;
     case 'simulation-map': return scene.id === 'simulation-dataset' ? <DatasetScene preview={preview} /> : <SimulationSetup step={step} audience={audience} preview={preview} />;
+    case 'camera-data': return <DataLimits />;
     case 'phases': return <OperatingPhasesFilm step={step} audience={audience} preview={preview} />;
     case 'directions': return <FutureDirections lines={scene.content} step={step} />;
     case 'limitations': return <Limitations />;

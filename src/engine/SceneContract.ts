@@ -1,11 +1,13 @@
-export type Evidence = 'concept' | 'illustrative' | 'measured' | 'pending';
-export type Visual = 'cover' | 'transition' | 'road' | 'flow' | 'architecture' | 'forecast' | 'signal'
+export type Evidence = 'concept' | 'illustrative' | 'measured' | 'published' | 'pending';
+export type Visual = 'cover' | 'intro-film' | 'transition' | 'road' | 'flow' | 'architecture' | 'forecast' | 'signal'
   | 'forecast-results' | 'imu-results' | 'video' | 'hardware' | 'hardware-components' | 'text' | 'votes' | 'protocol' | 'phases'
   | 'simulation-map' | 'authentication' | 'network-results' | 'camera-model' | 'camera-metrics'
-  | 'camera-clips' | 'directions' | 'conclusion' | 'hardware-link' | 'limitations' | 'crypto-motivation';
+  | 'camera-clips' | 'camera-data' | 'directions' | 'conclusion' | 'hardware-link' | 'limitations' | 'crypto-motivation';
 
 export interface Scene {
   id: string;
+  /** Header label when it differs from the section title. */
+  topic?: string;
   section: string;
   owner: string;
   title: string;
