@@ -9,7 +9,7 @@ import { forecastResults, forecastSummary, imuResults, imuSummary } from '../src
 test('registry validates IDs, completeness and all approved allocations', () => {
   assert.deepEqual(validateRegistry(scenes, sections, (asset) => existsSync('public/' + asset)), []);
   assert.equal(scenes.reduce((total, scene) => total + scene.seconds, 0), 2160);
-  assert.deepEqual(scenes.filter((scene) => scene.section === 'dashboard').map((scene) => scene.seconds), [55, 65, 60, 55, 5]);
+  assert.deepEqual(scenes.filter((scene) => scene.section === 'dashboard').map((scene) => scene.seconds), [70, 85, 80, 5]);
   assert.deepEqual(scenes.filter((scene) => scene.section === 'evaluation' && scene.owner === 'Omar').map((scene) => scene.seconds), [55, 55, 10]);
 });
 

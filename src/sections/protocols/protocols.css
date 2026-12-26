@@ -179,10 +179,10 @@
   flex-wrap: wrap;
 }
 
+/* Same shape as the 1200 x 500 drawings, so "slice" never crops their sides. */
 .audience .mark-stage {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 12 / 5;
   height: auto;
-  min-height: 220px;
 }
 
 @media (max-width: 700px) {
@@ -192,8 +192,13 @@
   }
 
   .audience .mark-canvas {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 12 / 5;
     height: auto;
+  }
+
+  .audience .mark-hud-top {
+    position: static;
+    padding: 0.45em 0.6em;
   }
 
   .audience .mark-tag {

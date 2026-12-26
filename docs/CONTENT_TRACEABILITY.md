@@ -26,7 +26,7 @@ Approved brief supplies the governing timing, methodological details and researc
 | 20 Simulation Setup | simulation-setup | Verified, source map extracted |
 | 21 Our Method in Action | simulation-demo | Native explanation and original recording extracted |
 | 22 AI Dashboard and Triggering | digital-twin-concept | Approved brief supplies detailed methodology |
-| 23 Inertial Trigger and Traffic Forecasting | traffic-forecasting, imu-trigger, omar-demo | Methodology verified against approved brief, Omar video pending |
+| 23 Inertial Trigger and Traffic Forecasting | traffic-forecasting, imu-trigger | Methodology verified against approved brief, Omar demo slide removed |
 | 24 Digital Twin and Dashboard | digital-twin-concept | Proposed dashboard labeled, research modules distinguished |
 | 25 Performance Evaluation | evaluation-handover | Verified speaker handover |
 | 26 Camera Model Results | camera-evaluation | Verified transcription, pending Morsy approval |

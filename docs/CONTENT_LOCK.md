@@ -43,10 +43,9 @@ Packet loss counts messages that fail to arrive. Delay measures message waiting 
 
 ## Omar A · 240 seconds
 
-- A1 (55 s). Physical and simulated observations reach infrastructure through communications. Backend verification supports vehicle-state reconstruction. Forecasting and candidate event generation are research modules. The proposed dashboard and system integration are concepts.
-- A2 (65 s). 30 SUMO runs in normal, rush-hour and blocked-road scenarios, with train/validation/test split of 18/6/6 runs. Use 120 seconds of history to predict the speed bin ending 60 seconds ahead. Compare road-only to same-road plus neighboring inputs. There are 40 learned-model fits.
-- A3 (60 s). Sample at 100 Hz and average five acceleration magnitudes. A configured threshold of approximately 0.717 g starts a two-second cooldown. The calibrated deterministic rule forwards a candidate to camera review. An IMU trigger alone cannot confirm an accident. Illustrative plots use synthetic samples.
-- A4 (55 s). Use Omar’s actual local demo when available.
+- A1 (70 s). Physical and simulated observations reach infrastructure through communications. Backend verification supports vehicle-state reconstruction. Forecasting and candidate event generation are research modules. The proposed dashboard and system integration are concepts.
+- A2 (85 s). 30 SUMO runs in normal, rush-hour and blocked-road scenarios, with train/validation/test split of 18/6/6 runs. Use 120 seconds of history to predict the speed bin ending 60 seconds ahead. Compare road-only to same-road plus neighboring inputs. There are 40 learned-model fits.
+- A3 (80 s). Sample at 100 Hz and average five acceleration magnitudes. A configured threshold of approximately 0.717 g starts a two-second cooldown. The calibrated deterministic rule forwards a candidate to camera review. An IMU trigger alone cannot confirm an accident. Illustrative plots use synthetic samples.
 - A5 (5 s). Handover.
 
 ## Omar B · 120 seconds

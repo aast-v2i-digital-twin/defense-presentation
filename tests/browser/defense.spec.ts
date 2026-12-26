@@ -109,8 +109,8 @@ test('projector shows the 3D enclosure and arrow keys still work after a click',
   await page.goto(defense + '#projector/vehicle-unit/0');
   await expect(page.locator('.enclosure-canvas')).toBeVisible();
   await expect(page.getByText('Loading offline 3D enclosure model')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show assembled stack' }).click();
-  await expect(page.getByRole('button', { name: 'Show exploded layers' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show exploded layers' }).click();
+  await expect(page.getByRole('button', { name: 'Show assembled stack' })).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(page).toHaveURL(/vehicle-unit\/1$/);
 });
@@ -186,8 +186,8 @@ test('local demo plays, pauses, replays and enters fullscreen with a temporary r
     const range = await request.get(defense + 'demos/browser-test.mp4', { headers: { Range: 'bytes=0-31' } });
     expect(range.status()).toBe(206);
     expect((await range.body()).length).toBe(32);
-    await page.route('**/demos/omar-demo.mp4', (route) => route.fulfill({ status: 302, headers: { location: '/demos/browser-test.mp4' } }));
-    await page.goto(defense + '#projector/omar-demo');
+    await page.route('**/evidence/v1-recording.mp4', (route) => route.fulfill({ status: 302, headers: { location: '/demos/browser-test.mp4' } }));
+    await page.goto(defense + '#projector/simulation-demo');
     await page.getByRole('button', { name: 'Play', exact: true }).click();
     const video = page.locator('video');
     await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0.1);
@@ -266,9 +266,9 @@ test('public audience exhibition supports IMU fallback, hardware explorer, resul
   await page.getByRole('button', { name: 'Hardware', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Hardware Explorer' })).toBeVisible();
   await page.getByRole('button', { name: /3\. Raspberry Pi compute layer/ }).click();
-  await expect(page.locator('.hardware-callout')).toContainText('Raspberry Pi 4B');
-  await page.getByRole('button', { name: 'Show assembled stack' }).click();
-  await expect(page.getByRole('button', { name: 'Show exploded layers' })).toBeVisible();
+  await expect(page.locator('.hardware-callout').last()).toContainText('Raspberry Pi 4B');
+  await page.getByRole('button', { name: 'Show exploded layers' }).click();
+  await expect(page.getByRole('button', { name: 'Show assembled stack' })).toBeVisible();
 
   // Research Library
   await page.getByRole('button', { name: 'Papers', exact: true }).click();
